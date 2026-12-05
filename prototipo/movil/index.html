@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Virgen de las Nieves App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: app de salud tranquila y directa; lo importante arriba, un pulgar basta.
+   IDEA: la misma marca que la web (nevado y gota) convertida en app nativa.
+   PICTURE: el teléfono es la pieza; en escritorio flota sobre un campo azul con el índice de pantallas.
+   COLOUR and TYPE: azul andino #123F5C, blanco nieve, rojo clínico solo para la acción principal; Schibsted Grotesk + Inter.
+   LAYOUT: escritorio = índice a la izquierda + teléfono; celular real = app a pantalla completa. */
+:root{color-scheme:light;--snow:#F3F6F9;--snow2:#E8EEF3;--ink:#0F2433;--blue:#123F5C;--blue2:#1D5B82;--sky:#DCEAF4;--muted:#56697A;--line:#DCE3EA;--red:#D62839;--redS:#FDECEE;--ok:#16754B;--okS:#E5F4EC;--warn:#A65A07;--warnS:#FFF0DC}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--blue);min-height:100vh;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Schibsted Grotesk",Inter,sans-serif;margin:0;line-height:1.1;letter-spacing:-.02em}
+p{margin:0}button,input{font:inherit;color:inherit}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button:focus-visible,input:focus-visible{outline:3px solid #7FB3D9;outline-offset:2px}
+/* escenario de escritorio */
+.stage{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:72px;align-items:center;max-width:1180px;margin:0 auto;padding:40px 5vw}
+.intro{color:#fff}
+.intro .lg{display:flex;align-items:center;gap:12px;margin-bottom:34px}.intro .lg b{font-family:"Schibsted Grotesk";font-size:18px;display:block}.intro .lg small{color:#A9C3D6}
+.intro h1{font-size:clamp(34px,4vw,50px);font-weight:800;color:#fff;text-wrap:balance}
+.intro p{color:#C3D6E5;font-size:17px;margin:16px 0 30px;max-width:30em}
+.idx{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:460px}
+.idx button{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;text-align:left;font-weight:500}
+.idx button:hover{background:rgba(255,255,255,.14)}.idx button.on{background:#fff;color:var(--ink)}
+.hint{font-size:14px;color:#A9C3D6;margin-top:22px}
+.ridge{position:fixed;left:0;right:0;bottom:0;height:200px;width:100%;color:#174B6C;z-index:-1}
+.phone{width:390px;height:844px;border-radius:56px;background:#0A1822;padding:12px;box-shadow:0 40px 90px rgba(0,0,0,.45),inset 0 0 0 2px #2A4152;position:relative}
+.screen{width:100%;height:100%;border-radius:45px;overflow:hidden;background:var(--snow);position:relative;display:flex;flex-direction:column}
+.notch{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#0A1822;z-index:50}
+.sbar{height:50px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 34px;font-weight:600;font-size:15px;z-index:40;position:relative}
+.sbar.lt{color:#fff}
+/* pantallas */
+.scr{display:none;flex:1;flex-direction:column;overflow:hidden;position:relative}.scr.on{display:flex}
+.body{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.body::-webkit-scrollbar{display:none}
+.pad{padding:0 20px}
+.hd{background:var(--blue);color:#fff;padding:4px 20px 26px;margin-top:-50px;padding-top:58px}
+.hd .row{display:flex;align-items:center;gap:12px}
+.av{width:44px;height:44px;border-radius:50%;background:var(--sky);color:var(--blue);display:grid;place-items:center;font-weight:700;flex:none}
+.bell{margin-left:auto;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.12);display:grid;place-items:center;border:0;color:#fff;position:relative;cursor:pointer}
+.bell i{position:absolute;top:10px;right:11px;width:9px;height:9px;border-radius:50%;background:var(--red);border:2px solid var(--blue)}
+.hd small{color:#A9C3D6;font-size:13px}.hd h2{font-size:22px;color:#fff}
+.alert{margin-top:18px;background:#fff;color:var(--ink);border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 26px rgba(0,0,0,.18)}
+.alert b{display:block;font-size:15px}.alert small{color:var(--muted);font-size:13px}
+.ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
+.ic.g{background:var(--okS);color:var(--ok)}.ic.b{background:var(--sky);color:var(--blue)}.ic.r{background:var(--redS);color:var(--red)}.ic.w{background:var(--warnS);color:var(--warn)}
+.mini{margin-left:auto;min-height:38px;padding:0 14px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:24px 0 12px}.sec h3{font-size:18px}
+.lk{background:none;border:0;color:var(--blue2);font-weight:600;font-size:14px;cursor:pointer;padding:6px 0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:14px;min-height:118px}
+.tile b{font-size:15px;line-height:1.25}.tile.hot{background:var(--red);border-color:var(--red);color:#fff}.tile.hot .ic{background:rgba(255,255,255,.18);color:#fff}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px}
+.appt{display:flex;gap:14px;align-items:center}
+.dt{background:var(--snow);border-radius:14px;padding:8px 12px;text-align:center;flex:none}.dt small{display:block;font-size:12px;color:var(--muted)}.dt b{font-family:"Schibsted Grotesk";font-size:26px;line-height:1}
+.appt h3{font-size:16px;margin-bottom:3px}.appt p{font-size:13.5px;color:var(--muted)}
+.prep{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 20px 4px;margin:0 -20px;scrollbar-width:none}
+.prep>div{flex:0 0 78%;scroll-snap-align:start;border-radius:20px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.prep img{width:100%;height:120px;object-fit:cover;display:block}.prep div div{padding:12px 14px}.prep b{display:block;font-size:15px}.prep small{color:var(--muted);font-size:13px}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding:8px 8px 26px}
+.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:#8496A5;cursor:pointer;padding:6px 0;min-height:48px}
+.tabs button.on{color:var(--blue)}.tabs button.on svg{background:var(--sky);border-radius:10px;width:44px;padding:2px 10px;height:26px}
+.bar{display:flex;align-items:center;gap:10px;padding:4px 16px 12px;flex:none}
+.bar h2{font-size:20px}
+.back{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.seg{display:flex;background:var(--snow2);border-radius:14px;padding:4px;margin:0 20px 14px}
+.seg button{flex:1;border:0;background:none;min-height:38px;border-radius:10px;font-weight:600;font-size:13.5px;color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,36,51,.12)}
+.res{display:block;width:100%;text-align:left;cursor:pointer;margin-bottom:12px}
+.res .t{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.res h3{font-size:16px}.res p{font-size:13px;color:var(--muted);margin-top:2px}
+.st{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.st.ok{background:var(--okS);color:var(--ok)}.st.w{background:var(--warnS);color:var(--warn)}.st.b{background:var(--sky);color:var(--blue)}.st.bad{background:var(--redS);color:#B81F30}
+.track{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:14px}
+.track i{height:5px;border-radius:9px;background:var(--snow2)}.track i.on{background:var(--blue2)}
+.trl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px}
+.sum{background:var(--redS);color:#8E1724;border-radius:16px;padding:12px 14px;display:flex;gap:10px;font-size:13.5px;margin-bottom:14px}
+.val{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.val:last-child{border:0}.val b{display:block;font-size:15px}.val small{color:var(--muted);font-size:12.5px}
+.val .n{text-align:right;white-space:nowrap}.val .n b{font-family:"Schibsted Grotesk";font-size:20px}.val.hi .n b{color:#B81F30}
+.rng{height:6px;border-radius:9px;background:linear-gradient(90deg,#F6D3D7 0 20%,#CDE8DA 20% 80%,#F6D3D7 80%);position:relative;margin-top:8px;width:120px}
+.rng i{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--ink);border:2px solid #fff;transform:translate(-50%,-50%);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 24px}
+.btn{min-height:52px;border-radius:16px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;width:100%}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.5}
+.chk{display:flex;align-items:center;gap:12px;padding:14px;background:#fff;border:1.5px solid var(--line);border-radius:16px;margin-bottom:8px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--blue);flex:none}
+.chk:has(input:checked){border-color:var(--blue);background:#F5F9FC}
+.chk b{display:block;font-size:14.5px}.chk small{color:var(--muted);font-size:12.5px}.chk em{margin-left:auto;font-style:normal;font-weight:700;white-space:nowrap}
+.lbl{font-weight:700;font-size:15px;margin:20px 0 10px}
+.days{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px;scrollbar-width:none}
+.day{flex:0 0 62px;min-height:74px;border:1.5px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;text-align:center}
+.day small{display:block;font-size:12px;color:var(--muted)}.day b{font-family:"Schibsted Grotesk";font-size:21px}
+.day.on{background:var(--blue);border-color:var(--blue);color:#fff}.day.on small{color:#C3D6E5}.day:disabled{opacity:.35}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.slot{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.slot.on{background:var(--blue);color:#fff;border-color:var(--blue)}.slot:disabled{opacity:.4;text-decoration:line-through}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.foot{flex:none;background:#fff;border-top:1px solid var(--line);padding:12px 20px 28px;display:flex;align-items:center;gap:14px}
+.foot small{display:block;color:var(--muted);font-size:12.5px}.foot b{font-family:"Schibsted Grotesk";font-size:24px;white-space:nowrap}
+.foot .btn{flex:1}
+/* login */
+.lgpic{height:46%;flex:none;background:url(img/hero.jpg) 62% 30%/cover;position:relative;margin-top:-50px}
+.lgpic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,36,51,.35),rgba(18,63,92,.9))}
+.lgpic div{position:absolute;left:22px;right:22px;bottom:44px;color:#fff;z-index:1}
+.lgpic h1{color:#fff;font-size:30px;margin-top:14px}.lgpic p{color:#D6E3ED;font-size:14.5px;margin-top:6px}
+.sheet{flex:1;background:#fff;border-radius:28px 28px 0 0;margin-top:-26px;position:relative;z-index:2;padding:24px 22px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.in{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font-size:16px;background:var(--snow)}
+.in:focus{outline:none;border-color:var(--blue2);background:#fff}
+.err{display:none;background:var(--redS);color:#B81F30;border-radius:12px;padding:10px 12px;font-size:13.5px}
+.demo{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted)}
+.demo button{border:1px solid var(--line);background:#fff;border-radius:999px;min-height:34px;padding:0 12px;font-size:13px;font-weight:600;cursor:pointer}
+/* perfil y otros */
+.prof{text-align:center;padding:10px 20px 20px}.prof .av{width:76px;height:76px;font-size:26px;margin:0 auto 10px}
+.list{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:14px}
+.li{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;cursor:pointer;min-height:56px}
+.li:last-child{border-bottom:0}.li span{flex:1}.li small{color:var(--muted)}
+.sw{width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.done{text-align:center;padding:40px 26px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1}
+.done .ic{width:84px;height:84px;border-radius:50%;margin-bottom:20px}.done .ic svg{width:40px;height:40px}
+.code{font-family:"Schibsted Grotesk";font-size:30px;font-weight:800;letter-spacing:.04em;background:#fff;border:1.5px dashed var(--line);border-radius:16px;padding:12px 22px;margin:18px 0}
+.sel{min-height:36px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:13px;padding:0 8px}
+.toast{position:absolute;left:16px;right:16px;bottom:100px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;display:flex;gap:8px;align-items:center;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:60}
+.toast.on{opacity:1;transform:none}
+@media(max-width:900px){.stage{grid-template-columns:1fr;justify-items:center;gap:40px}.intro{text-align:center}.intro .lg{justify-content:center}.intro p{margin-inline:auto}.idx{margin:0 auto}}
+@media(max-width:500px){body{background:var(--snow)}.stage{display:block;padding:0}.intro,.ridge{display:none}.phone{width:100%;height:100vh;height:100dvh;border-radius:0;padding:0;box-shadow:none;background:none}.screen{border-radius:0}.notch{display:none}.sbar{height:calc(env(safe-area-inset-top) + 8px);padding:0;font-size:0}.sbar *{display:none}.hd{margin-top:-8px;padding-top:calc(env(safe-area-inset-top) + 18px)}.lgpic{margin-top:-8px}.tabs{padding-bottom:calc(env(safe-area-inset-bottom) + 8px)}.foot{padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="mark" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#fff"/><path d="M5 31 15.5 13.5l4.6 7.6 3.6-5.3L35 31z" fill="#123F5C"/><path d="M15.5 13.5 12.2 19l1.9-.8 1.4 1.3 1.6-1.4 1.6.9z" fill="#BFD7E8"/><path d="M29.5 5.5s3.6 3.9 3.6 6.5a3.6 3.6 0 0 1-7.2 0c0-2.6 3.6-6.5 3.6-6.5z" fill="#D62839"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.8 5"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="van" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+<symbol id="flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7 15h10"/></symbol>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+</svg>
+<svg class="ridge" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 200V128l120-50 90 34 150-92 110 68 80-30 170 84 130-62 110 40 160-96 120 74 100-26 100 60V200z"/></svg>
+
+<div class="stage">
+  <div class="intro">
+    <div class="lg"><svg width="44" height="44"><use href="#mark"/></svg><div><b>Virgen de las Nieves</b><small>App para pacientes y personal</small></div></div>
+    <h1>La app del laboratorio, en tu bolsillo.</h1>
+    <p>Prototipo navegable de la versión móvil. Toca dentro del teléfono como en una app real, o salta a cualquier pantalla desde aquí.</p>
+    <div class="idx" id="idx"></div>
+  </div>
+  <div class="phone"><div class="notch"></div><div class="screen" id="screen">
+    <div class="sbar" id="sbar"><span>9:41</span><span>▮▮▮ ◔</span></div>
+
+    <!-- LOGIN -->
+    <section class="scr" id="s-login">
+      <div class="lgpic"><div><svg width="44" height="44"><use href="#mark"/></svg><h1>Tus resultados, sin colas.</h1><p>Un solo acceso para pacientes, médicos y personal.</p></div></div>
+      <form class="sheet" id="lf">
+        <h2 style="font-size:22px">Ingresar</h2>
+        <div class="err" id="le">DNI/usuario o contraseña incorrectos.</div>
+        <input class="in" id="lu" placeholder="DNI o usuario" autocomplete="username" aria-label="DNI o usuario">
+        <input class="in" id="lp" type="password" placeholder="Contraseña" autocomplete="current-password" aria-label="Contraseña">
+        <button class="btn blue">Ingresar</button>
+        <button type="button" class="lk" style="align-self:center" data-toast="Acércate a la sede con tu DNI o llama al (051) 32 1450">¿Olvidaste tu contraseña?</button>
+      </form>
+    </section>
+
+    <!-- INICIO -->
+    <section class="scr" id="s-inicio"><div class="body">
+      <div class="hd"><div class="row"><div class="av">RQ</div><div><small>Buenos días</small><h2>Rosa Quispe</h2></div><button class="bell" data-go="resultados" aria-label="Notificaciones"><svg class="i"><use href="#bell"/></svg><i></i></button></div>
+        <div class="alert"><div class="ic g"><svg class="i"><use href="#check"/></svg></div><div><b>Tu resultado está listo</b><small>Hemograma y glucosa</small></div><button class="mini" data-go="informe">Ver</button></div></div>
+      <div class="pad">
+        <div class="tiles">
+          <button class="tile hot" data-go="cita"><div class="ic"><svg class="i"><use href="#cal"/></svg></div><b>Reservar cita</b></button>
+          <button class="tile" data-go="resultados"><div class="ic b"><svg class="i"><use href="#file"/></svg></div><b>Mis resultados</b></button>
+          <button class="tile" data-go="cita" data-dom="1"><div class="ic g"><svg class="i"><use href="#van"/></svg></div><b>Toma a domicilio</b></button>
+          <button class="tile" data-toast="Sede principal · Lun a vie 7:00–19:00"><div class="ic w"><svg class="i"><use href="#pin"/></svg></div><b>Sede y horarios</b></button>
+        </div>
+        <div class="sec"><h3>Próxima cita</h3><button class="lk" data-toast="Reprogramación disponible en la versión final">Reprogramar</button></div>
+        <div class="card appt"><div class="dt"><small>Dic</small><b>09</b><small>Mié</small></div><div><h3>Perfil lipídico y glucosa</h3><p>8:30 a. m. · Sede principal</p><p style="color:var(--warn);font-weight:600;margin-top:4px">Ven con 12 horas de ayuno</p></div></div>
+        <div class="sec"><h3>Antes de tu análisis</h3></div>
+        <div class="prep"><div><img src="img/tubos.jpg" alt=""><div><b>¿Cuánto ayuno necesito?</b><small>Guía rápida por tipo de análisis</small></div></div><div><img src="img/toma.jpg" alt="" style="object-position:center 30%"><div><b>Toma a domicilio</b><small>Cómo preparar tu casa</small></div></div><div><img src="img/microscopio.jpg" alt=""><div><b>Así procesamos tu muestra</b><small>Del tubo al informe</small></div></div></div>
+        <div style="height:24px"></div>
+      </div></div>
+      <nav class="tabs" data-t="inicio"></nav>
+    </section>
+
+    <!-- RESULTADOS -->
+    <section class="scr" id="s-resultados">
+      <div class="bar"><h2>Mis resultados</h2></div>
+      <div class="seg" id="seg"><button class="on" data-f="all">Todos</button><button data-f="ok">Listos</button><button data-f="w">En proceso</button></div>
+      <div class="body pad" id="rl"></div>
+      <nav class="tabs" data-t="resultados"></nav>
+    </section>
+
+    <!-- INFORME -->
+    <section class="scr" id="s-informe">
+      <div class="bar"><button class="back" data-back aria-label="Volver"><svg class="i"><use href="#left"/></svg></button><div><h2>Hemograma y glucosa</h2><small style="color:var(--muted)">Orden VN-2611-0392 · 27/11/2026</small></div></div>
+      <div class="body pad">
+        <div class="sum"><svg class="i" style="width:20px;height:20px"><use href="#alert"/></svg><span><b>3 valores fuera de rango.</b> Coméntalos con tu médico; no son un diagnóstico.</span></div>
+        <div class="card" id="vals" style="padding:4px 16px"></div>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:12px;display:flex;gap:6px;align-items:center"><svg class="i" style="width:16px;height:16px;color:var(--ok)"><use href="#shield"/></svg>Validado por Lic. T.M. Carmen Huanca · 28/11 10:42</p>
+        <div class="btns"><button class="btn" data-toast="Enlace enviado a tu médico"><svg class="i"><use href="#share"/></svg>Compartir</button><button class="btn blue" data-toast="PDF disponible en la versión final"><svg class="i"><use href="#dl"/></svg>PDF</button></div>
+      </div>
+    </section>
+
+    <!-- CITA -->
+    <section class="scr" id="s-cita">
+      <div class="bar"><button class="back" data-back aria-label="Volver"><svg class="i"><use href="#left"/></svg></button><h2>Reservar cita</h2></div>
+      <div class="body pad" id="cb">
+        <div class="lbl" style="margin-top:4px">¿Qué análisis necesitas?</div><div id="al"></div>
+        <div class="lbl">¿Dónde?</div>
+        <div class="mode"><label class="chk"><input type="radio" name="md" value="sede" checked><span><b>Sede</b><small>Sin costo extra</small></span></label><label class="chk"><input type="radio" name="md" value="dom"><span><b>Domicilio</b><small>+ S/ 15</small></span></label></div>
+        <div class="lbl">Fecha</div><div class="days" id="days"></div>
+        <div class="lbl">Hora</div><div class="slots" id="slots"></div>
+        <div style="height:24px"></div>
+      </div>
+      <div class="foot"><div><small>Total</small><b id="tot"></b></div><button class="btn red" id="conf">Confirmar</button></div>
+    </section>
+
+    <!-- ÉXITO -->
+    <section class="scr" id="s-ok"><div class="done">
+      <div class="ic g"><svg class="i"><use href="#check"/></svg></div><h2 style="font-size:26px">¡Cita reservada!</h2><p style="color:var(--muted);margin-top:8px" id="okT"></p>
+      <div class="code">VN-2612-0481</div><p style="color:var(--muted);font-size:14px">Muestra este código y tu DNI al llegar. También te llegó por SMS.</p>
+      <div style="width:100%;margin-top:28px"><button class="btn blue" data-go="inicio">Volver al inicio</button></div></div></section>
+
+    <!-- PERFIL -->
+    <section class="scr" id="s-perfil"><div class="body">
+      <div class="bar"><h2>Mi perfil</h2></div>
+      <div class="prof"><div class="av">RQ</div><h2 style="font-size:21px">Rosa Quispe Mamani</h2><p style="color:var(--muted);font-size:14px">DNI 74851236 · 951 204 880</p></div>
+      <div class="pad">
+        <div class="list"><button class="li" data-sw><svg class="i"><use href="#bell"/></svg><span>Avisarme cuando haya resultados</span><i class="sw on"></i></button><button class="li" data-sw><svg class="i"><use href="#cal"/></svg><span>Recordatorio un día antes de la cita</span><i class="sw on"></i></button></div>
+        <div class="list"><button class="li" data-toast="Dr. Luis Condori puede ver tus resultados"><svg class="i"><use href="#users"/></svg><span>Médicos con acceso<br><small>Dr. Luis Condori</small></span><svg class="i"><use href="#right"/></svg></button><button class="li" data-go="resultados"><svg class="i"><use href="#file"/></svg><span>Historial de análisis</span><svg class="i"><use href="#right"/></svg></button></div>
+        <div class="list"><button class="li" data-out style="color:#B81F30"><svg class="i"><use href="#out"/></svg><span>Cerrar sesión</span></button></div>
+      </div></div>
+      <nav class="tabs" data-t="perfil"></nav>
+    </section>
+
+    <!-- MÉDICO -->
+    <section class="scr" id="s-medico">
+      <div class="hd" style="padding-bottom:20px"><div class="row"><div class="av">LC</div><div><small>Médico</small><h2>Dr. Luis Condori</h2></div><button class="bell" data-out aria-label="Cerrar sesión"><svg class="i"><use href="#out"/></svg></button></div>
+        <input class="in" id="mq" placeholder="Buscar paciente por DNI o nombre" style="margin-top:16px;background:#fff;color:var(--ink)" aria-label="Buscar paciente"></div>
+      <div class="body pad" style="padding-top:16px" id="ml"></div>
+    </section>
+
+    <!-- ADMIN -->
+    <section class="scr" id="s-admin">
+      <div class="hd" style="padding-bottom:20px"><div class="row"><div class="av">A</div><div><small>Administrador</small><h2>Citas de hoy</h2></div><button class="bell" data-out aria-label="Cerrar sesión"><svg class="i"><use href="#out"/></svg></button></div></div>
+      <div class="body pad" style="padding-top:16px" id="adl"></div>
+    </section>
+    <div class="toast" id="toast"><svg class="i" style="width:18px;height:18px"><use href="#check"/></svg><span></span></div>
+  </div></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ic=id=>`<svg class="i"><use href="#${id}"/></svg>`;
+const SCR=[['login','user','Ingreso'],['inicio','home','Inicio paciente'],['resultados','file','Mis resultados'],['informe','flask','Informe'],['cita','cal','Reservar cita'],['perfil','user','Perfil'],['medico','users','Vista médico'],['admin','cal','Vista admin']];
+const TABS=[['inicio','home','Inicio'],['resultados','file','Resultados'],['cita','cal','Citas'],['perfil','user','Perfil']];
+$$('.tabs').forEach(n=>n.innerHTML=TABS.map(([k,i,t])=>`<button data-go="${k}" class="${n.dataset.t===k?'on':''}">${ic(i)}${t}</button>`).join(''));
+$('#idx').innerHTML=SCR.map(([k,i,t])=>`<button data-go="${k}">${ic(i)}${t}</button>`).join('');
+let cur='login',hist=[];
+const toast=m=>{const t=$('#toast');t.querySelector('span').textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2400)};
+const go=(k,push=true)=>{if(k===cur)return;if(push)hist.push(cur);cur=k;$$('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+k));
+ $('#sbar').classList.toggle('lt',['login','inicio','medico','admin'].includes(k));$$('#idx button').forEach(b=>b.classList.toggle('on',b.dataset.go===k));
+ $$('#s-'+k+' .body').forEach(b=>b.scrollTop=0);if(k==='cita')drawC()};
+/* login */
+const U={'74851236':['Paciente2026','inicio'],'40112233':['Medico2026','medico'],'admin':['Admin2026','admin']};
+$('#lf').onsubmit=e=>{e.preventDefault();const u=U[$('#lu').value.trim()];if(!u||u[0]!==$('#lp').value){$('#le').style.display='block';return}$('#lp').value='';hist=[];go(u[1],false)};
+/* resultados */
+const R=[['Hemograma y glucosa','VN-2611-0392 · 27/11/2026','ok','Listo',4,'3 fuera de rango'],['Perfil lipídico','VN-2612-0481 · 09/12/2026','b','Programado',1,''],['Urocultivo','VN-2612-0102 · 01/12/2026','w','En proceso',3,''],['Examen completo de orina','VN-2611-0218 · 14/11/2026','ok','Listo',4,'Todo normal'],['Perfil tiroideo','VN-2610-0977 · 21/10/2026','ok','Listo',4,'Todo normal']];
+let f='all';const drawR=()=>{$('#rl').innerHTML=R.filter(r=>f==='all'||r[2]===f||(f==='w'&&r[2]==='b')).map(r=>`<button class="card res" ${r[2]==='ok'?'data-go="informe"':'data-toast="Te avisaremos cuando esté listo"'}><div class="t"><div><h3>${r[0]}</h3><p>${r[1]}</p></div><span class="st ${r[2]}">${r[3]}</span></div>${r[2]!=='ok'?`<div class="track">${[1,2,3,4].map(i=>`<i class="${i<=r[4]?'on':''}"></i>`).join('')}</div><div class="trl"><span>Registrada</span><span>Tomada</span><span>En proceso</span><span>Validada</span></div>`:`<p style="margin-top:10px;font-weight:600;color:${r[5].includes('fuera')?'#B81F30':'var(--ok)'}">${r[5]}</p>`}</button>`).join('')+'<div style="height:12px"></div>'};
+$('#seg').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;f=b.dataset.f;$$('#seg button').forEach(x=>x.classList.toggle('on',x===b));drawR()};drawR();
+/* informe */
+const V=[['Hemoglobina',15.1,'g/dL',13.0,17.5],['Hematocrito',45.2,'%',39,52],['Leucocitos',11.8,'×10³/µL',4.5,11.0],['Neutrófilos',72,'%',40,70],['Linfocitos',22,'%',20,40],['Plaquetas',248,'×10³/µL',150,450],['Glucosa en ayunas',104,'mg/dL',70,100]];
+$('#vals').innerHTML=V.map(([n,v,u,lo,hi])=>{const h=v>hi||v<lo,p=Math.max(4,Math.min(96,20+(v-lo)/(hi-lo)*60));return `<div class="val ${h?'hi':''}"><div><b>${n}</b><small>Ref. ${lo} – ${hi} ${u}</small><div class="rng"><i style="left:${p}%"></i></div></div><div class="n"><b>${v}</b><small style="display:block">${u}</small>${h?'<span class="st bad">Alto</span>':''}</div></div>`}).join('');
+/* cita */
+const A=[['hemo','Hemograma completo','No requiere ayuno',25],['glu','Glucosa en ayunas','Ayuno de 8 horas',12],['lip','Perfil lipídico','Ayuno de 12 horas',45],['ori','Examen de orina','Primera orina del día',15],['tir','Perfil tiroideo','No requiere ayuno',70]];
+let sel=new Set(['lip','glu']),md='sede',dy=0,sl='8:30';
+const DN=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],MN=['ene','feb','mar','abr','may','jun','jul','ago','set','oct','nov','dic'];
+const days=[...Array(10)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i+1);return d});
+const SL=['7:00','7:30','8:00','8:30','9:00','9:30','10:00','10:30'],BUSY=['7:30','9:30'];
+$('#al').innerHTML=A.map(a=>`<label class="chk"><input type="checkbox" value="${a[0]}"><span><b>${a[1]}</b><small>${a[2]}</small></span><em>S/ ${a[3]}</em></label>`).join('');
+const drawC=()=>{$$('#al input').forEach(i=>i.checked=sel.has(i.value));$(`[name=md][value=${md}]`).checked=true;
+ $('#days').innerHTML=days.map((d,i)=>`<button class="day ${i===dy?'on':''}" data-dy="${i}" ${d.getDay()===0?'disabled':''}><small>${DN[d.getDay()]}</small><b>${d.getDate()}</b><small>${MN[d.getMonth()]}</small></button>`).join('');
+ $('#slots').innerHTML=SL.map(s=>`<button class="slot ${s===sl?'on':''}" data-sl="${s}" ${BUSY.includes(s)?'disabled':''}>${s}</button>`).join('');
+ const t=A.filter(a=>sel.has(a[0])).reduce((s,a)=>s+a[3],0)+(md==='dom'?15:0);$('#tot').textContent='S/ '+t;$('#conf').disabled=!sel.size};
+if(days[dy].getDay()===0)dy=1;
+$('#al').onchange=e=>{e.target.checked?sel.add(e.target.value):sel.delete(e.target.value);drawC()};
+$$('[name=md]').forEach(r=>r.onchange=()=>{md=r.value;drawC()});
+$('#cb').addEventListener('click',e=>{const b=e.target.closest('[data-dy],[data-sl]');if(!b)return;if(b.dataset.dy)dy=+b.dataset.dy;if(b.dataset.sl)sl=b.dataset.sl;drawC()});
+$('#conf').onclick=()=>{const d=days[dy];$('#okT').textContent=`${DN[d.getDay()]} ${d.getDate()} de ${MN[d.getMonth()]} · ${sl} a. m. · ${md==='dom'?'A domicilio':'Sede principal'}`;go('ok')};
+/* médico y admin */
+const M=[['Rosa Quispe Mamani','74851236','Hemograma y glucosa · 28/11',3],['Juan Mamani Ccori','41827730','Perfil lipídico · 28/11',2],['Elena Apaza Flores','70219945','Perfil tiroideo · 27/11',0],['Marco Ticona Luque','43308812','Examen de orina · 26/11',0],['Lucía Choque Vilca','72664018','HbA1c · 25/11',1]];
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const drawM=()=>{const q=norm($('#mq').value.trim());const L=M.filter(m=>!q||norm(m[0]+m[1]).includes(q));$('#ml').innerHTML=L.length?L.map(m=>`<button class="card res" data-go="informe"><div class="t"><div><h3>${m[0]}</h3><p>DNI ${m[1]} · ${m[2]}</p></div>${m[3]?`<span class="st bad">${m[3]} alerta${m[3]>1?"s":""}</span>`:'<span class="st ok">Normal</span>'}</div></button>`).join(''):'<p style="text-align:center;color:var(--muted);padding:30px 0">Ningún paciente coincide.</p>'};
+$('#mq').oninput=drawM;drawM();
+const STS=['Pendiente','Tomada','En proceso','Validado'],SC=['w','b','b','ok'];
+const AD=[['7:00','Juan Mamani Ccori','Perfil lipídico',3],['7:30','Lucía Choque Vilca','HbA1c, glucosa',2],['8:00','Pedro Huanca Rojas','Hemograma',1],['8:30','Rosa Quispe Mamani','Perfil lipídico',0],['9:30','Ana Pari Condori','Orina',0],['10:00','Carlos Yupanqui (domicilio)','Perfil tiroideo',0]];
+const drawA=()=>$('#adl').innerHTML=AD.map((a,i)=>`<div class="card" style="margin-bottom:10px;display:flex;gap:12px;align-items:center"><div class="dt"><b style="font-size:17px">${a[0]}</b></div><div style="flex:1"><b style="display:block;font-size:14.5px">${a[1]}</b><small style="color:var(--muted)">${a[2]}</small><div style="margin-top:8px"><select class="sel" data-ad="${i}" aria-label="Estado">${STS.map((s,j)=>`<option ${j===a[3]?'selected':''}>${s}</option>`).join('')}</select> <span class="st ${SC[a[3]]}">${STS[a[3]]}</span></div></div></div>`).join('');
+$('#adl').onchange=e=>{const s=e.target.closest('[data-ad]');if(!s)return;AD[s.dataset.ad][3]=s.selectedIndex;drawA();toast('Estado actualizado: '+STS[s.selectedIndex])};drawA();
+/* navegación global */
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){if(g.dataset.dom){md='dom'}go(g.dataset.go)}
+ if(e.target.closest('[data-back]'))go(hist.pop()||'inicio',false);
+ const t=e.target.closest('[data-toast]');if(t)toast(t.dataset.toast);
+ const s=e.target.closest('[data-sw]');if(s){const w=s.querySelector('.sw');w.classList.toggle('on');toast(w.classList.contains('on')?'Aviso activado':'Aviso desactivado')}
+ if(e.target.closest('[data-out]')){hist=[];go('login',false);toast('Sesión cerrada')}});
+const start=location.hash.slice(1);cur='';go(SCR.some(s=>s[0]===start)?start:'login',false);
+}
+</script>
+</body>
+</html>

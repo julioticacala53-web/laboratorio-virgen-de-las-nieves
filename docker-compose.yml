@@ -1,0 +1,88 @@
+# Portal del Laboratorio Clínico Virgen de las Nieves
+# Uso: cp .env.example .env  →  docker compose up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      TZ: America/Lima
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      retries: 10
+    mem_limit: 256m
+    networks: [interna]
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      APP_URL: ${APP_URL:-https://localhost}
+      DEMO_DATA: ${DEMO_DATA:-false}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NOMBRES: ${ADMIN_NOMBRES:-Administrador}
+      ADMIN_APELLIDOS: ${ADMIN_APELLIDOS:-del Laboratorio}
+      YAPE_NUMERO: ${YAPE_NUMERO:-}
+      YAPE_TITULAR: ${YAPE_TITULAR:-}
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_AUTH: ${MAIL_AUTH:-false}
+      MAIL_STARTTLS: ${MAIL_STARTTLS:-false}
+      MAIL_FROM: ${MAIL_FROM:-no-responder@labvirgen.local}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Laboratorio Virgen de las Nieves}
+      TZ: America/Lima
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 640m
+    networks: [interna]
+
+  web:
+    build: ./frontend
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:2019/config/"]
+      interval: 30s
+      retries: 3
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    ports:
+      - "${HTTP_PORT:-80}:80"      # HTTP: solo redirige a HTTPS (y lo usa Let's Encrypt para validar el dominio)
+      - "443:443"                  # HTTPS cifrado
+      - "443:443/udp"              # HTTP/3
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+    networks: [interna]
+
+  # Bandeja de correo de pruebas: captura todos los correos y los muestra en http://localhost:8025
+  # (solo accesible desde la propia máquina). En la nube se usa el SMTP real de MAIL_HOST.
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+    mem_limit: 64m
+    networks: [interna]
+
+networks:
+  interna:
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
