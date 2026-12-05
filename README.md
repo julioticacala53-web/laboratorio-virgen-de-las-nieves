@@ -106,3 +106,16 @@ La sesión viaja en una cookie HttpOnly; las peticiones que modifican datos env�
 - Notificaciones por SMS / WhatsApp.
 - Firma digital del PDF con certificado.
 - Pruebas automatizadas en el repositorio y CI con GitHub Actions.
+
+## Producción actual (Azure for Students)
+
+- **Portal:** https://labvirgen.northcentralus.cloudapp.azure.com (certificado Let's Encrypt, se renueva solo)
+- **VM:** `labvirgen-vm` · Ubuntu 24.04 · Standard_B2als_v2 (2 vCPU, 4 GB) · región northcentralus · grupo `clinica_grupo`
+- **Puertos abiertos:** 22 (SSH solo con llave), 80 (redirige a HTTPS), 443 (HTTPS). Firewall `ufw` + `fail2ban` dentro de la VM.
+
+Ahorrar crédito (la suscripción de estudiante no permite el apagado automático):
+```bash
+az vm deallocate -g clinica_grupo -n labvirgen-vm   # apagar (no cobra cómputo)
+az vm start      -g clinica_grupo -n labvirgen-vm   # encender (el portal vuelve solo en ~1 min)
+```
+Ver correos de prueba del servidor: `ssh -L 8025:localhost:8025 julio@labvirgen.northcentralus.cloudapp.azure.com` y abrir http://localhost:8025
