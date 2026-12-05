@@ -8,6 +8,7 @@ import Modal from '../components/Modal.jsx'
 import PagoYape from '../components/PagoYape.jsx'
 import Seguimiento from '../components/Seguimiento.jsx'
 import { useToast } from '../components/Toast.jsx'
+import Topo from '../components/Topo.jsx'
 
 export default function Paciente() {
   const { perfil } = useAuth()
@@ -38,7 +39,7 @@ export default function Paciente() {
 
   return (
     <>
-      <div className="mh"><div><h1 className="h2">Hola, {perfil.nombres.split(' ')[0]}</h1><p>{listos ? `Tienes ${listos} resultado${listos > 1 ? 's' : ''} listo${listos > 1 ? 's' : ''}.` : 'Aquí verás tus citas, pagos y resultados.'}</p></div>
+      <div className="mh"><div><h1 className="h2">Hola, <em className="s">{perfil.nombres.split(' ')[0]}</em></h1><p>{listos ? `Tienes ${listos} resultado${listos > 1 ? 's' : ''} listo${listos > 1 ? 's' : ''}.` : 'Aquí verás tus citas, pagos y resultados.'}</p></div>
         <Link className="btn b-red" to="/paciente/reservar"><Icon n="cal" />Nueva cita</Link></div>
       {error && <p className="err" style={{ display: 'block' }}>{error}</p>}
       <div className="g2">
@@ -57,7 +58,7 @@ export default function Paciente() {
         ) : (
           <div className="card next"><div className="ico b"><Icon n="cal" /></div><div><h3>Sin citas próximas</h3><p className="muted sm">Reserva cuando lo necesites.</p></div></div>
         )}
-        <div className="card ready"><p>Resultados listos</p><div className="big">{citas ? listos : '–'}</div><p>{activas.length ? `${activas.length} orden${activas.length > 1 ? 'es' : ''} en curso` : 'Listos para ver y descargar en PDF'}</p><img src="/img/tubos.jpg" alt="" /></div>
+        <div className="card ready"><Topo semilla={4} lineas={10} /><p>Resultados listos</p><div className="big">{citas ? listos : '–'}</div><p>{activas.length ? `${activas.length} orden${activas.length > 1 ? 'es' : ''} en curso` : 'Listos para ver y descargar en PDF'}</p><img src="/img/tubos.jpg" alt="" /></div>
       </div>
       {series?.length > 0 && <div style={{ marginBottom: 18 }}><Evolucion series={series} /></div>}
       <div className="card tcard"><div className="th2"><h3>Mis citas y resultados</h3><span className="muted sm">Toca una orden para ver su seguimiento</span></div>

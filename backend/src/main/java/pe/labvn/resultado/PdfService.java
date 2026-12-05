@@ -23,11 +23,11 @@ import java.util.Map;
 @Service
 public class PdfService {
 
-    private static final Color AZUL = new Color(0x12, 0x3F, 0x5C);
-    private static final Color ROJO = new Color(0xD6, 0x28, 0x39);
-    private static final Color GRIS = new Color(0x5B, 0x6B, 0x78);
-    private static final Color FONDO = new Color(0xF3, 0xF6, 0xF8);
-    private static final Color LINEA = new Color(0xE3, 0xE9, 0xEE);
+    private static final Color AZUL = new Color(0x15, 0x18, 0x1C);
+    private static final Color ROJO = new Color(0xB8, 0x32, 0x2A);
+    private static final Color GRIS = new Color(0x6F, 0x6A, 0x61);
+    private static final Color FONDO = new Color(0xF5, 0xF3, 0xEE);
+    private static final Color LINEA = new Color(0xE2, 0xDD, 0xD2);
     private static final DateTimeFormatter F = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter FH = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -64,20 +64,20 @@ public class PdfService {
         PdfPTable cab = new PdfPTable(new float[]{3, 2});
         cab.setWidthPercentage(100);
         PdfPCell izq = celda(null, AZUL, 16);
-        izq.addElement(new Paragraph("LABORATORIO CLÍNICO", f(9, true, new Color(0xB8, 0xCF, 0xDD))));
+        izq.addElement(new Paragraph("LABORATORIO CLÍNICO", f(9, true, new Color(0x9B, 0x95, 0x8A))));
         izq.addElement(new Paragraph("Virgen de las Nieves", f(20, true, Color.WHITE)));
-        izq.addElement(new Paragraph("Servicio Médico de Apoyo · Patología Clínica", f(9, false, new Color(0xD5, 0xE3, 0xEC))));
+        izq.addElement(new Paragraph("Servicio Médico de Apoyo · Patología Clínica", f(9, false, new Color(0xD9, 0xD4, 0xC9))));
         cab.addCell(izq);
         PdfPCell der = celda(null, AZUL, 16);
         der.setHorizontalAlignment(Element.ALIGN_RIGHT);
         Paragraph t = new Paragraph("INFORME DE RESULTADOS", f(11, true, Color.WHITE));
         t.setAlignment(Element.ALIGN_RIGHT);
         der.addElement(t);
-        Paragraph o = new Paragraph("Orden " + inf.codigo(), f(10, false, new Color(0xD5, 0xE3, 0xEC)));
+        Paragraph o = new Paragraph("Orden " + inf.codigo(), f(10, false, new Color(0xD9, 0xD4, 0xC9)));
         o.setAlignment(Element.ALIGN_RIGHT);
         der.addElement(o);
         if (inf.codigoMuestra() != null) {
-            Paragraph m = new Paragraph("Muestra " + inf.codigoMuestra(), f(10, false, new Color(0xD5, 0xE3, 0xEC)));
+            Paragraph m = new Paragraph("Muestra " + inf.codigoMuestra(), f(10, false, new Color(0xD9, 0xD4, 0xC9)));
             m.setAlignment(Element.ALIGN_RIGHT);
             der.addElement(m);
         }

@@ -35,18 +35,18 @@ export default function Evolucion({ series }) {
   return (
     <div className="card evo">
       <div className="th2" style={{ border: 0, padding: '18px 20px 6px' }}>
-        <div><h3>Tu evolución</h3><p className="muted sm">{s.prueba} en {s.unidad} · franja verde = rango normal</p></div>
+        <div><h3>Tu evolución</h3><p className="muted sm">{s.prueba} en <span className="mono">{s.unidad}</span> · la franja verde es el rango de referencia</p></div>
         <div className="seg-w">{series.map((x2, i) => <button key={x2.prueba} className={`chip ${i === idx ? 'on' : ''}`} onClick={() => { setIdx(i); setHover(null) }}>{x2.prueba}</button>)}</div>
       </div>
       <div className="fig" ref={box} style={{ height: H }} onMouseMove={near} onMouseLeave={() => setHover(null)}>
         {w > 200 && <svg width={w} height={H} role="img" aria-label={`Evolución de ${s.prueba}`}>
-          {s.refMin != null && s.refMax != null && <rect x={P.l} width={w - P.l - P.r} y={y(s.refMax)} height={y(s.refMin) - y(s.refMax)} fill="#E5F4EC" />}
-          {ticks.map((t) => <g key={t}><line x1={P.l} x2={w - P.r} y1={y(t)} y2={y(t)} stroke="#E8EEF3" /><text x={P.l - 8} y={y(t) + 4} textAnchor="end" fontSize="12" fill="#56697A">{t}</text></g>)}
-          <path d={path} fill="none" stroke="#1D5B82" strokeWidth="2" strokeLinejoin="round" />
-          {hp && <line x1={x(hp.fecha)} x2={x(hp.fecha)} y1={P.t} y2={H - P.b} stroke="#56697A" strokeDasharray="3 3" />}
-          {s.puntos.map((p, i) => <circle key={i} cx={x(p.fecha)} cy={y(p.valor)} r={hover === i ? 6 : 4.5} fill={p.bandera ? '#D62839' : '#1D5B82'} stroke="#fff" strokeWidth="2" />)}
-          <text x={x(ult.fecha) + 10} y={y(ult.valor) + 4} fontSize="13" fontWeight="700" fill="#0F2433">{ult.valor}</text>
-          {w > 420 && s.puntos.map((p, i) => <text key={'d' + i} x={x(p.fecha)} y={H - 8} textAnchor={i === 0 ? 'start' : i === s.puntos.length - 1 ? 'end' : 'middle'} fontSize="12" fill="#56697A">{fecha(p.fecha).slice(0, 5)}</text>)}
+          {s.refMin != null && s.refMax != null && <rect x={P.l} width={w - P.l - P.r} y={y(s.refMax)} height={y(s.refMin) - y(s.refMax)} fill="#E5EDE4" />}
+          {ticks.map((t) => <g key={t}><line x1={P.l} x2={w - P.r} y1={y(t)} y2={y(t)} stroke="#ECE8DF" /><text x={P.l - 8} y={y(t) + 4} textAnchor="end" fontSize="12" fill="#6F6A61" fontFamily="var(--mono)">{t}</text></g>)}
+          <path d={path} fill="none" stroke="#15181C" strokeWidth="1.5" strokeLinejoin="round" />
+          {hp && <line x1={x(hp.fecha)} x2={x(hp.fecha)} y1={P.t} y2={H - P.b} stroke="#9B958A" strokeDasharray="3 3" />}
+          {s.puntos.map((p, i) => <circle key={i} cx={x(p.fecha)} cy={y(p.valor)} r={hover === i ? 6 : 4.5} fill={p.bandera ? '#B8322A' : '#15181C'} stroke="#fff" strokeWidth="2" />)}
+          <text x={x(ult.fecha) + 10} y={y(ult.valor) + 4} fontSize="13" fontWeight="700" fill="#15181C" fontFamily="var(--mono)">{ult.valor}</text>
+          {w > 420 && s.puntos.map((p, i) => <text key={'d' + i} x={x(p.fecha)} y={H - 8} textAnchor={i === 0 ? 'start' : i === s.puntos.length - 1 ? 'end' : 'middle'} fontSize="12" fill="#6F6A61" fontFamily="var(--mono)">{fecha(p.fecha).slice(0, 5)}</text>)}
         </svg>}
         {hp && <div className="tip" style={{ left: Math.min(Math.max(x(hp.fecha), 70), w - 70), top: y(hp.valor) - 12 }}>
           <b>{hp.valor} {s.unidad}</b><span>{fecha(hp.fecha)}{hp.bandera ? ' · fuera de rango' : ''}</span></div>}

@@ -1,14 +1,16 @@
 import { Icon } from '../../components/Icon.jsx'
+import Topo from '../../components/Topo.jsx'
 
-export function LadoFoto({ titulo, texto, img = '/img/lab.jpg' }) {
+export function LadoFoto({ titulo, texto }) {
   return (
-    <div className="pic" style={{ backgroundImage: `url(${img})` }}><div>
-      <h2>{titulo}</h2>
+    <div className="pic"><Topo semilla={3} lineas={18} /><div>
+      <span className="eyebrow" style={{ color: '#8C877D' }}>Un solo acceso</span>
+      <h2 style={{ marginTop: 18 }}>{titulo}</h2>
       <p>{texto}</p>
       <div className="roles">
-        <span><Icon n="user" />Pacientes: citas, pagos y resultados</span>
-        <span><Icon n="users" />Médicos: casos asignados por el laboratorio</span>
-        <span><Icon n="micro" />Personal: muestras, validación y pagos</span>
+        <span><Icon n="user" />Pacientes — citas, pagos y resultados</span>
+        <span><Icon n="users" />Médicos — los casos que el laboratorio les asigna</span>
+        <span><Icon n="micro" />Personal — muestras, validación y pagos</span>
       </div>
     </div></div>
   )

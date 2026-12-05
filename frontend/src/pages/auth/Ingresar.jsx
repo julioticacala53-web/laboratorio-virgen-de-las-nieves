@@ -36,9 +36,9 @@ export default function Ingresar() {
 
   return (
     <div className="login">
-      <LadoFoto titulo="Un solo acceso para todos" texto="Ingresa con tu correo y tu contraseña. El sistema te lleva a tu espacio." />
+      <LadoFoto titulo="Bienvenido de vuelta." texto="Ingresa con tu correo y tu contraseña; el sistema te lleva a tu espacio." />
       <div className="form"><form onSubmit={enviar} className={error ? 'shake' : ''} key={error} noValidate={false}>
-        <div><h1 className="h2">Ingresar</h1><p className="muted" style={{ marginTop: 6 }}>¿Aún no tienes cuenta? <Link to="/registro" className="lnk">Regístrate gratis</Link></p></div>
+        <div><h1>Ingresar</h1><p className="muted" style={{ marginTop: 6 }}>¿Aún no tienes cuenta? <Link to="/registro" className="lnk">Regístrate gratis</Link></p></div>
         {params.get('confirmado') && <div className="ok-msg" role="status">¡Tu correo está confirmado! Ya puedes ingresar.</div>}
         {error && <div className="err" style={{ display: 'block' }} role="alert">{error}</div>}
         {sinVerificar && <div className="warn-msg" role="alert"><b>Falta confirmar tu correo.</b> Abre el enlace que te enviamos al registrarte. <button type="button" className="link" onClick={reenviar}>Enviarme otro enlace</button></div>}

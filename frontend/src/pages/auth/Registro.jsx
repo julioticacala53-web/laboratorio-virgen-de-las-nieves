@@ -47,9 +47,9 @@ export default function Registro() {
 
   return (
     <div className="login reg">
-      <LadoFoto titulo="Crea tu cuenta en 1 minuto" texto="Reserva citas, paga con Yape y recibe tus resultados validados en tu correo." img="/img/toma.jpg" />
+      <LadoFoto titulo="Tu historial, en un solo lugar." texto="Reserva citas, paga con Yape y recibe tus resultados validados en tu correo." />
       <div className="form"><form onSubmit={enviar} className={error ? 'shake' : ''} key={error}>
-        <div><h1 className="h2">Crear cuenta</h1><p className="muted" style={{ marginTop: 6 }}>¿Ya tienes cuenta? <Link to="/ingresar" className="lnk">Ingresa aquí</Link></p></div>
+        <div><h1>Crear cuenta</h1><p className="muted" style={{ marginTop: 6 }}>¿Ya tienes cuenta? <Link to="/ingresar" className="lnk">Ingresa aquí</Link></p></div>
         {error && <div className="err" style={{ display: 'block' }} role="alert">{error}</div>}
         <div className="f2">
           <div><label className="lbl" htmlFor="rN">Nombres</label><input className="in" id="rN" value={f.nombres} onChange={set('nombres')} autoComplete="given-name" required maxLength={80} autoFocus /></div>

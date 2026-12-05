@@ -1,8 +1,9 @@
-# --- Compilación de React ---
+# syntax=docker/dockerfile:1
+# --- Compilación de React (los paquetes npm quedan en caché entre builds) ---
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --fetch-retries=5 --fetch-retry-maxtimeout=120000
 COPY . .
 RUN npm run build
 

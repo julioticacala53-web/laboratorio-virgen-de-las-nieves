@@ -2,17 +2,32 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon.jsx'
 import { Footer } from '../components/PublicLayout.jsx'
+import Topo from '../components/Topo.jsx'
 import { useAnalisis } from '../useAnalisis.js'
+import { soles } from '../api.js'
 
-export function AnalisisCard({ a }) {
+/** Fila de la escala de referencia: zona normal, marcas y el valor. */
+export function Escala({ valor, min, max, lo, hi }) {
+  const p = (v) => `${Math.max(2, Math.min(98, ((v - lo) / (hi - lo)) * 100))}%`
+  const fuera = (min != null && valor < min) || (max != null && valor > max)
   return (
-    <article className="card an">
-      <span className="tag" style={{ alignSelf: 'flex-start' }}>{a.categoria}</span>
-      <h3>{a.nombre}</h3>
-      <div className="meta"><div><Icon n="drop" />{a.preparacion}</div><div><Icon n="clock" />Entrega: {a.entrega}</div></div>
-      <div className="foot"><span className="price"><small>S/</small>{Number(a.precio)}</span>
-        <Link className="btn b-ghost" to={`/cita?a=${a.id}`}>Reservar <Icon n="arrow" /></Link></div>
-    </article>
+    <div className="scale" aria-hidden="true">
+      <span className="ok-zone" style={{ left: p(min ?? lo), right: `calc(100% - ${p(max ?? hi)})` }} />
+      {[0.25, 0.5, 0.75].map((t) => <span key={t} className="tick" style={{ left: `${t * 100}%` }} />)}
+      <span className={`dot ${fuera ? 'out' : ''}`} style={{ left: p(valor) }} />
+    </div>
+  )
+}
+
+function Specimen() {
+  return (
+    <div className="specimen rv rv3" aria-label="Ejemplo de informe de resultados">
+      <div className="sp-h"><div><small>Informe · VN-2612-0041</small><b>Perfil lipídico</b></div><span className="st ok">Validado</span></div>
+      <div className="sp-row"><span>Colesterol total</span><b>186 <small className="muted">mg/dL</small></b><Escala valor={186} max={200} lo={100} hi={260} /></div>
+      <div className="sp-row"><span>Triglicéridos</span><b>162 <small className="muted">mg/dL</small></b><Escala valor={162} max={150} lo={40} hi={240} /></div>
+      <div className="sp-row"><span>HDL</span><b>52 <small className="muted">mg/dL</small></b><Escala valor={52} min={40} lo={20} hi={90} /></div>
+      <div className="sp-f"><span><Icon n="shield" style={{ width: 15, height: 15, verticalAlign: -3 }} /> Doble validación</span><span className="mono">K7MX·Q3TC·PA</span></div>
+    </div>
   )
 }
 
@@ -20,67 +35,85 @@ export default function Inicio() {
   const nav = useNavigate()
   const [q, setQ] = useState('')
   const { lista, error } = useAnalisis()
-  const buscar = (t) => nav(`/analisis?q=${encodeURIComponent(t)}`)
   return (
     <>
-      <div className="hero">
-        <svg className="ridge" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 150V96l120-38 90 26 150-70 110 52 80-22 170 64 130-48 110 30 160-72 120 56 100-20 100 46V150z" /></svg>
+      <section className="hero">
+        <Topo semilla={2} />
         <div className="wrap">
           <div>
-            <span className="tag"><Icon n="shield" style={{ width: 16, height: 16 }} />Resultados validados por profesionales</span>
-            <h1 style={{ marginTop: 18 }}>Tus análisis clínicos, claros y a tiempo.</h1>
-            <p className="lead">Reserva tu cita en minutos, acércate a la sede o pide la toma a domicilio, y revisa tus resultados desde aquí apenas estén listos.</p>
-            <form className="find" onSubmit={(e) => { e.preventDefault(); buscar(q) }}>
-              <label><Icon n="search" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="¿Qué análisis necesitas?" aria-label="Buscar análisis" /></label>
-              <button className="btn b-blue">Buscar</button>
-            </form>
-            <div className="quick"><span>Más buscados:</span>
-              {['Hemograma', 'Glucosa', 'Lipídico', 'Orina'].map((t) => <button key={t} className="chip" onClick={() => buscar(t)}>{t}</button>)}
+            <span className="eyebrow rv">Laboratorio clínico · Patología clínica</span>
+            <h1 className="rv" style={{ marginTop: 26 }}>Tus análisis, <em>con la claridad</em> de la nieve.</h1>
+            <p className="lead rv rv2">Reserva en un minuto, paga con Yape y sigue tu muestra paso a paso. Cuando dos profesionales validan tu resultado, te avisamos y lo descargas con un código que prueba que es auténtico.</p>
+            <div className="hero-cta rv rv2">
+              <Link className="btn b-blue" to="/cita">Reservar cita <Icon n="arrow" /></Link>
+              <Link className="btn b-line" to="/analisis">Ver análisis y precios</Link>
+            </div>
+            <div className="hero-meta rv rv3">
+              <div><b>7:00</b>toma de muestras, lun–sáb</div>
+              <div><b>2×</b>validación de cada resultado</div>
+              <div><b>QR</b>informe verificable</div>
             </div>
           </div>
-          <div className="photo">
-            <img src="/img/hero.jpg" alt="Profesional del laboratorio revisando una muestra" />
-            <div className="float b"><div className="ico b"><Icon n="clock" /></div><div><b>Toma de muestras</b><small>Lun a sáb · 7:00 a 11:00</small></div></div>
-            <div className="float a"><div className="ico g"><Icon n="check" /></div><div><b>Resultados en línea</b><small>Te avisamos apenas estén listos</small></div></div>
-          </div>
+          <Specimen />
         </div>
-      </div>
-      <div className="wrap"><div className="trio">
-        <Link className="card qa" to="/ingresar"><div className="ico b"><Icon n="file" /></div><div><h3>Ver mis resultados</h3><p>Ingresa con tu correo y descárgalo en PDF.</p></div><Icon n="arrow" className="go" /></Link>
-        <Link className="card qa" to="/cita"><div className="ico r"><Icon n="cal" /></div><div><h3>Reservar una cita</h3><p>Elige el día y la hora que te acomode.</p></div><Icon n="arrow" className="go" /></Link>
-        <Link className="card qa" to="/cita?modo=DOMICILIO"><div className="ico g"><Icon n="van" /></div><div><h3>Toma a domicilio</h3><p>Vamos a tu casa con todo el material.</p></div><Icon n="arrow" className="go" /></Link>
-      </div></div>
-      <section className="band"><div className="wrap">
-        <div className="head"><div><h2>Análisis más solicitados</h2><p>Precio, preparación y tiempo de entrega a la vista, antes de reservar.</p></div><Link className="btn b-line" to="/analisis">Ver todos los análisis<Icon n="arrow" /></Link></div>
+      </section>
+
+      <section className="band" id="como" style={{ paddingTop: 40 }}><div className="wrap">
+        <div className="sec-h"><div><span className="eyebrow">Cómo funciona</span><h2 style={{ marginTop: 18 }}>Del pinchazo al informe, <em className="s">sin incertidumbre.</em></h2></div>
+          <p>Siempre sabes en qué etapa está tu muestra. Nada de llamar para preguntar.</p></div>
+        <div className="pasos3">
+          <div className="paso"><span className="n">01</span><h3>Reserva y paga</h3><p>Elige tus análisis, la hora y si vienes a la sede o vamos a tu casa. Paga con Yape o en caja.</p></div>
+          <div className="paso"><span className="n">02</span><h3>Sigue tu muestra</h3><p>Cada cambio queda registrado con fecha y responsable.</p>
+            <div className="estados"><span className="st wait">Recibida</span><span className="st new">En análisis</span><span className="st new">En validación</span><span className="st ok">Lista</span></div></div>
+          <div className="paso"><span className="n">03</span><h3>Recibe tu informe</h3><p>Te llega un correo. Ves cada valor con su rango, lo comparas con el anterior y lo descargas en PDF.</p></div>
+        </div>
+      </div></section>
+
+      <section className="band" style={{ paddingTop: 0 }}><div className="wrap">
+        <div className="sec-h"><div><span className="eyebrow">Catálogo</span><h2 style={{ marginTop: 18 }}>Precios y preparación, <em className="s">a la vista.</em></h2></div>
+          <form className="find" style={{ justifySelf: 'stretch' }} onSubmit={(e) => { e.preventDefault(); nav(`/analisis?q=${encodeURIComponent(q)}`) }}>
+            <label><Icon n="search" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Busca un análisis: glucosa, tiroides…" aria-label="Buscar análisis" /></label>
+            <button className="btn b-blue sm-btn">Buscar</button></form></div>
         {error && <p className="err" style={{ display: 'block' }}>{error}</p>}
-        {!lista && !error && <p className="loading">Cargando catálogo…</p>}
-        {lista && <div className="grid3">{lista.slice(0, 6).map((a) => <AnalisisCard key={a.id} a={a} />)}</div>}
+        <div className="lista">
+          <div className="li th"><span>Análisis</span><span>Preparación</span><span>Entrega</span><span style={{ textAlign: 'right' }}>Precio</span><span /></div>
+          {!lista && !error && <p className="loading">Cargando catálogo…</p>}
+          {lista?.slice(0, 6).map((a) => (
+            <Link className="li" key={a.id} to={`/cita?a=${a.id}`}>
+              <span><span className="n">{a.nombre}</span><span className="c">{a.categoria}</span></span>
+              <span className="pr">{a.preparacion}</span><span className="t">{a.entrega}</span>
+              <span className="p">{soles(a.precio)}</span><Icon n="arrow" className="go" />
+            </Link>))}
+        </div>
+        {lista && <p style={{ marginTop: 22 }}><Link className="lnk" to="/analisis">Ver los {lista.length} análisis</Link></p>}
       </div></section>
-      <section className="band dark" id="como"><div className="wrap">
-        <h2 style={{ color: '#fff' }}>Así de simple</h2><p style={{ marginTop: 10, maxWidth: '40em' }}>Del registro al informe firmado, sin colas innecesarias.</p>
-        <div className="steps">
-          <div className="step"><img src="/img/toma.jpg" alt="Atención a una paciente" style={{ objectPosition: 'center 30%' }} /><h3><i>1</i>Reservas en línea</h3><p>Eliges tus análisis, la fecha y si vienes a la sede o vamos a tu casa.</p></div>
-          <div className="step"><img src="/img/pipeta.jpg" alt="Procesamiento de muestras" /><h3><i>2</i>Procesamos tu muestra</h3><p>Sigue tu muestra en tiempo real: recibida, en análisis, en validación y publicada.</p></div>
-          <div className="step"><img src="/img/atencion.jpg" alt="Médica explicando resultados" /><h3><i>3</i>Recibes tu informe</h3><p>Te avisamos por correo; lo descargas en PDF con código de verificación.</p></div>
+
+      <section className="band" style={{ paddingTop: 0 }}><div className="wrap">
+        <div className="garantias">
+          <div className="gar"><Icon n="shield" /><h3>Dos firmas</h3><p>Quien procesa tu muestra no puede publicarla. Otro profesional revisa y valida.</p></div>
+          <div className="gar"><Icon n="qr" /><h3>Verificable</h3><p>Cada PDF lleva un código QR para comprobar que lo emitimos nosotros.</p></div>
+          <div className="gar"><Icon n="lock" /><h3>Privado</h3><p>Solo tú y el médico que asignemos ven tu resultado. Cada acceso queda registrado (Ley 29733).</p></div>
+          <div className="gar"><Icon n="users" /><h3>Tu médico, conectado</h3><p>Le asignamos tu caso y lo recibe apenas se valida, sin papeles.</p></div>
         </div>
       </div></section>
-      <section className="band"><div className="wrap">
-        <div className="head"><div><h2>Pensado para tu tranquilidad</h2><p>Seguridad de nivel clínico y comodidad desde tu celular.</p></div></div>
-        <div className="feats">
-          <div className="feat"><div className="ico r"><Icon n="wallet" /></div><h3>Paga con Yape</h3><p>Yapea el monto exacto, registra la operación y listo. También puedes pagar en la sede.</p></div>
-          <div className="feat"><div className="ico b"><Icon n="lock" /></div><h3>Tus datos, protegidos</h3><p>Conexión cifrada, contraseña que nadie del laboratorio puede ver y registro de cada acceso (Ley 29733).</p></div>
-          <div className="feat"><div className="ico g"><Icon n="qr" /></div><h3>Informe verificable</h3><p>Cada PDF lleva un código QR para comprobar que es auténtico.</p><Link to="/verificar" className="lnk">Verificar un informe →</Link></div>
-          <div className="feat"><div className="ico b"><Icon n="users" /></div><h3>Tu médico en línea</h3><p>El laboratorio asigna tu caso a tu médico para que vea el resultado apenas se valide.</p></div>
-        </div>
-      </div></section>
-      <section className="band" id="sede"><div className="wrap sede">
-        <img src="/img/sede.jpg" alt="Sala de espera de la sede" />
+
+      <section className="band" id="sede" style={{ paddingTop: 0 }}><div className="wrap sede">
+        <figure className="duo" style={{ margin: 0 }}><img src="/img/sede.jpg" alt="Sala de espera de la sede" loading="lazy" /><figcaption>Sede principal</figcaption></figure>
         <div>
-          <h2>Sede principal</h2><p className="muted" style={{ marginTop: 10 }}>Sala de espera cómoda, atención preferente para adultos mayores y gestantes.</p>
-          <div className="hours"><div><span>Lunes a viernes</span><b>7:00 – 19:00</b></div><div><span>Sábados</span><b>7:00 – 13:00</b></div><div><span>Toma de muestras</span><b>7:00 – 11:00</b></div></div>
-          <div className="contact"><div><Icon n="pin" />Av. Circunvalación 245, primer piso</div><div><Icon n="phone" />(051) 32 1450 · 951 204 880</div></div>
+          <span className="eyebrow">Visítanos</span>
+          <h2 style={{ marginTop: 18 }}>Una sala tranquila, <em className="s">sin colas.</em></h2>
+          <p className="muted" style={{ marginTop: 14, maxWidth: '30em' }}>Atención preferente para adultos mayores y gestantes. Si prefieres, vamos a tu casa.</p>
+          <div className="hours"><div><span>Lunes a viernes</span><b>07:00 – 19:00</b></div><div><span>Sábados</span><b>07:00 – 13:00</b></div><div><span>Toma de muestras</span><b>07:00 – 11:00</b></div></div>
+          <div className="contact"><div><Icon n="pin" />Av. Circunvalación 245, primer piso</div><div><Icon n="phone" /><span className="mono">(051) 32 1450 · 951 204 880</span></div></div>
         </div>
       </div></section>
+
+      <section className="cierre"><Topo semilla={5} lineas={12} cumbre={[560, 380]} />
+        <div className="wrap">
+          <h2>¿Listo para tu <em className="s">próximo análisis?</em></h2>
+          <div className="hero-cta" style={{ justifyContent: 'center', marginTop: 30 }}>
+            <Link className="btn b-blue" to="/registro">Crear mi cuenta</Link><Link className="btn b-line" to="/ingresar">Ya tengo cuenta</Link></div>
+        </div></section>
       <Footer />
     </>
   )
