@@ -4,8 +4,9 @@
 set -euo pipefail
 
 echo "==> Actualizando el sistema"
-sudo apt-get update -y && sudo apt-get upgrade -y
-sudo apt-get install -y ca-certificates curl git ufw unattended-upgrades
+sudo apt-get update -y && sudo DEBIAN_FRONTEND=noninteractive apt-get upgrade -y
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates curl git ufw unattended-upgrades fail2ban
+sudo systemctl enable --now fail2ban   # bloquea IPs que intentan adivinar el acceso SSH
 
 if ! command -v docker >/dev/null; then
   echo "==> Instalando Docker"
