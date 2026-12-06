@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import pe.labvn.auditoria.AuditoriaService;
 import pe.labvn.auth.AuthDtos;
+import pe.labvn.auth.AuthService;
 import pe.labvn.auth.TokenService;
 import pe.labvn.common.UsuarioActual;
 import pe.labvn.correo.CorreoService;
@@ -35,6 +36,7 @@ public class UsuariosAdminController {
     private final CorreoService correo;
     private final AuditoriaService auditoria;
     private final UsuarioActual actual;
+    private final AuthService auth;
 
     public record NuevoUsuario(
             @NotNull Rol rol,
@@ -131,6 +133,54 @@ public class UsuariosAdminController {
         if (req.activo()) { u.setIntentosFallidos(0); u.setBloqueadoHasta(null); }
         auditoria.registrar(yo, req.activo() ? "USUARIO_ACTIVADO" : "USUARIO_DESACTIVADO", u.getRol() + " · " + u.getEmail());
         return UsuarioDto.of(u);
+    }
+
+    // ---- Pacientes que no reciben el correo de confirmación ----
+
+    public record CambioCorreo(@NotBlank(message = "Escribe el correo") @Email(message = "Correo no válido") @Size(max = 120) String email) {}
+
+    /** Reenvía el correo de confirmación a un paciente que aún no confirmó. */
+    @PostMapping("/{id}/verificacion")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    public void reenviarVerificacion(@PathVariable Long id) {
+        Usuario u = porVerificar(id);
+        if (tokens.recientes(u, TokenCuenta.Tipo.VERIFICAR) >= 6) throw error(HttpStatus.TOO_MANY_REQUESTS, "Ya se enviaron varios correos en la última hora. Revisa que el correo esté bien escrito.");
+        auditoria.registrar(actual.get(), "VERIFICACION_REENVIADA", u.getEmail());
+        auth.enviarVerificacion(u);
+    }
+
+    /** Corrige el correo mal escrito de un paciente que aún no confirmó y le envía la confirmación al correo nuevo. */
+    @PatchMapping("/{id}/correo")
+    @Transactional
+    public UsuarioDto corregirCorreo(@PathVariable Long id, @Valid @RequestBody CambioCorreo req) {
+        Usuario u = porVerificar(id);
+        String nuevo = AuthDtos.normalizarEmail(req.email());
+        if (nuevo.equals(u.getEmail())) throw error(HttpStatus.CONFLICT, "Es el mismo correo que ya tiene");
+        if (usuarios.existsByEmail(nuevo)) throw error(HttpStatus.CONFLICT, "Ese correo ya pertenece a otra cuenta");
+        String anterior = u.getEmail();
+        u.setEmail(nuevo);
+        u.setVersionSesion(u.getVersionSesion() + 1);
+        auditoria.registrar(actual.get(), "CORREO_CORREGIDO", "Paciente #" + u.getId() + ": " + anterior + " → " + nuevo);
+        auth.enviarVerificacion(u);
+        return UsuarioDto.of(u);
+    }
+
+    /** Confirma la cuenta a mano cuando el paciente demostró en la sede (con su DNI) que el correo es suyo. */
+    @PostMapping("/{id}/verificacion-manual")
+    @Transactional
+    public UsuarioDto confirmarManual(@PathVariable Long id) {
+        Usuario u = porVerificar(id);
+        u.setEmailVerificado(true);
+        auditoria.registrar(actual.get(), "CORREO_VERIFICADO_MANUAL", "Paciente #" + u.getId() + " · " + u.getEmail());
+        return UsuarioDto.of(u);
+    }
+
+    private Usuario porVerificar(Long id) {
+        Usuario u = buscar(id);
+        if (u.getRol() != Rol.PACIENTE) throw error(HttpStatus.CONFLICT, "Solo se aplica a pacientes");
+        if (u.isEmailVerificado()) throw error(HttpStatus.CONFLICT, "Este paciente ya confirmó su correo");
+        return u;
     }
 
     private void invitar(Usuario u) {

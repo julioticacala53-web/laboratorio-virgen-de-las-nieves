@@ -138,7 +138,7 @@ public class AuthService {
         enviarVerificacion(u);
     }
 
-    void enviarVerificacion(Usuario u) {
+    public void enviarVerificacion(Usuario u) {
         String t = tokens.emitir(u, Tipo.VERIFICAR);
         correo.enviar(u.getEmail(), "Confirma tu correo", "Confirma tu correo", "Hola, " + u.getNombres() + ":",
                 new String[]{"Gracias por registrarte en el portal del Laboratorio Clínico Virgen de las Nieves.",

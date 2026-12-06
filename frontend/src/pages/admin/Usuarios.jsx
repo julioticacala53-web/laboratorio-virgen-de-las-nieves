@@ -8,7 +8,7 @@ const VACIO = { rol: 'MEDICO', nombres: '', apellidos: '', dni: '', email: '', c
 const ESPECIALIDADES = ['Medicina General', 'Medicina Interna', 'Medicina Familiar', 'Cardiología', 'Endocrinología', 'Gastroenterología', 'Ginecología y Obstetricia', 'Nefrología', 'Neumología', 'Pediatría', 'Reumatología', 'Hematología', 'Infectología', 'Urología', 'Geriatría', 'Patología Clínica']
 const CARGOS = ['Tecnólogo médico', 'Técnico de laboratorio', 'Biólogo', 'Químico farmacéutico', 'Recepción y caja', 'Médico patólogo clínico']
 const CUENTA = { ACTIVA: ['Activa', 'ok'], INVITADA: ['Invitación enviada', 'wait'], POR_VERIFICAR: ['Sin verificar', 'wait'], BLOQUEADA: ['Bloqueada', 'bad'] }
-const ROL = { MEDICO: 'Médico', PERSONAL: 'Personal', ADMIN: 'Administrador' }
+const ROL = { MEDICO: 'Médico', PERSONAL: 'Personal', ADMIN: 'Administrador', PACIENTE: 'Paciente' }
 
 /** Registro de médicos y personal. El sistema envía una invitación: el admin nunca conoce sus contraseñas. */
 export default function Usuarios() {
@@ -19,6 +19,7 @@ export default function Usuarios() {
   const [form, setForm] = useState(null)
   const [error, setError] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [correo, setCorreo] = useState(null)
   const cargar = useCallback(() => api(`/admin/usuarios?rol=${rol}&q=${encodeURIComponent(q)}`).then(setLista).catch((e) => toast(e.message)), [rol, q, toast])
   useEffect(() => { const t = setTimeout(cargar, 200); return () => clearTimeout(t) }, [cargar])
 
@@ -30,6 +31,13 @@ export default function Usuarios() {
     catch (err) { setError(err.message) } finally { setEnviando(false) }
   }
   const activo = async (u) => { try { await api(`/admin/usuarios/${u.id}/activo`, { method: 'PATCH', body: { activo: !u.activo } }); toast(u.activo ? 'Cuenta desactivada y sesiones cerradas' : 'Cuenta reactivada'); cargar() } catch (e) { toast(e.message) } }
+  const reverificar = async (u) => { try { await api(`/admin/usuarios/${u.id}/verificacion`, { method: 'POST' }); toast(`Correo de confirmación reenviado a ${u.email}`) } catch (e) { toast(e.message) } }
+  const confirmar = async (u) => { try { await api(`/admin/usuarios/${u.id}/verificacion-manual`, { method: 'POST' }); toast(`Cuenta de ${u.nombre} confirmada`); cargar() } catch (e) { toast(e.message) } }
+  const corregir = async (e) => {
+    e.preventDefault(); setError(''); setEnviando(true)
+    try { const u = await api(`/admin/usuarios/${correo.id}/correo`, { method: 'PATCH', body: { email: correo.email.trim() } }); toast(`Correo corregido. Confirmación enviada a ${u.email}`); setCorreo(null); cargar() }
+    catch (e2) { setError(e2.message) } finally { setEnviando(false) }
+  }
   const reinvitar = async (u) => { try { await api(`/admin/usuarios/${u.id}/invitacion`, { method: 'POST' }); toast('Invitación reenviada') } catch (e) { toast(e.message) } }
 
   return (
@@ -39,7 +47,7 @@ export default function Usuarios() {
           <button className="btn b-red" onClick={() => { setForm(VACIO); setError('') }}><Icon n="plus" />Registrar médico</button>
           <button className="btn b-line" onClick={() => { setForm({ ...VACIO, rol: 'PERSONAL' }); setError('') }}><Icon n="plus" />Registrar personal</button></div></div>
       <div className="card tcard"><div className="th2">
-        <div className="seg-w">{[['', 'Todos'], ['MEDICO', 'Médicos'], ['PERSONAL', 'Personal'], ['ADMIN', 'Administradores']].map(([k, t]) => <button key={k} className={`chip ${rol === k ? 'on' : ''}`} onClick={() => setRol(k)}>{t}</button>)}</div>
+        <div className="seg-w">{[['', 'Todos'], ['MEDICO', 'Médicos'], ['PERSONAL', 'Personal'], ['ADMIN', 'Administradores'], ['PACIENTE', 'Pacientes']].map(([k, t]) => <button key={k} className={`chip ${rol === k ? 'on' : ''}`} onClick={() => setRol(k)}>{t}</button>)}</div>
         <form className="find" style={{ boxShadow: 'none', minWidth: 260 }} onSubmit={(e) => e.preventDefault()}><label><Icon n="search" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre, DNI, CMP o correo" aria-label="Buscar" /></label></form></div>
         <div className="tscroll"><table><thead><tr><th>Profesional</th><th className="hide-s">Registro</th><th className="hide-s">Último acceso</th><th>Cuenta</th><th /></tr></thead>
           <tbody>
@@ -48,13 +56,26 @@ export default function Usuarios() {
             {lista?.map((u) => (
               <tr key={u.id} className={u.activo ? '' : 'off'}>
                 <td><b>{u.nombre}</b><div className="muted sm">{ROL[u.rol]} · {u.email}</div></td>
-                <td className="hide-s sm">{u.rol === 'MEDICO' ? <>CMP {u.cmp}{u.rne ? ` · RNE ${u.rne}` : ''}<div className="muted">{u.especialidad}</div></> : <>{u.cargo}<div className="muted">{u.colegiatura || `DNI ${u.dni || '—'}`}</div></>}</td>
+                <td className="hide-s sm">{u.rol === 'PACIENTE' ? <>DNI {u.dni || '—'}<div className="muted">{u.celular ? `Cel. ${u.celular}` : ''}</div></> : u.rol === 'MEDICO' ? <>CMP {u.cmp}{u.rne ? ` · RNE ${u.rne}` : ''}<div className="muted">{u.especialidad}</div></> : <>{u.cargo}<div className="muted">{u.colegiatura || `DNI ${u.dni || '—'}`}</div></>}</td>
                 <td className="hide-s sm muted">{u.ultimoAcceso ? hace(u.ultimoAcceso) : 'Nunca'}</td>
                 <td>{!u.activo ? <span className="st bad">Desactivada</span> : <span className={`st ${CUENTA[u.cuenta][1]}`}>{CUENTA[u.cuenta][0]}</span>}</td>
                 <td className="num"><span className="acts-row">
+                  {u.rol === 'PACIENTE' && u.cuenta === 'POR_VERIFICAR' && u.activo && <>
+                    <button className="btn b-ghost sm-btn" onClick={() => reverificar(u)}>Reenviar</button>
+                    <button className="btn b-ghost sm-btn" onClick={() => { setCorreo({ id: u.id, nombre: u.nombre, anterior: u.email, email: u.email }); setError('') }}>Corregir correo</button>
+                    <button className="btn b-ghost sm-btn" onClick={() => confirmar(u)}>Confirmar</button></>}
                   {u.cuenta === 'INVITADA' && u.activo && <button className="btn b-ghost sm-btn" onClick={() => reinvitar(u)}>Reenviar</button>}
                   <button className="btn b-line sm-btn" onClick={() => activo(u)}>{u.activo ? 'Desactivar' : 'Activar'}</button></span></td></tr>))}
           </tbody></table></div></div>
+
+      {correo && <Modal titulo={`Corregir el correo de ${correo.nombre}`} onClose={() => setCorreo(null)} ancho={520}>
+        <form onSubmit={corregir} style={{ display: 'grid', gap: 14 }}>
+          <p className="sm muted">Se registró con <b>{correo.anterior}</b>. Escribe el correo correcto: le enviaremos ahí el enlace de confirmación.</p>
+          {error && <div className="err" style={{ display: 'block' }} role="alert">{error}</div>}
+          <div><label className="lbl" htmlFor="cC">Correo correcto</label>
+            <input className="in" id="cC" type="email" value={correo.email} onChange={(e) => setCorreo({ ...correo, email: e.target.value })} required maxLength={120} autoFocus /></div>
+          <button className="btn b-blue" disabled={enviando}>{enviando ? 'Guardando…' : 'Guardar y enviar confirmación'}</button>
+        </form></Modal>}
 
       {form && <Modal titulo={form.rol === 'MEDICO' ? 'Registrar médico especialista' : 'Registrar personal del laboratorio'} onClose={() => setForm(null)} ancho={640}>
         <form onSubmit={crear} className="fgrid">

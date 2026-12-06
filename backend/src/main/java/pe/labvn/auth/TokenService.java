@@ -34,11 +34,15 @@ public class TokenService {
         };
     }
 
-    /** Crea un token nuevo y anula los anteriores del mismo tipo. Devuelve el valor en claro (solo va en el correo). */
+    /**
+     * Crea un token nuevo. Devuelve el valor en claro (solo va en el correo).
+     * Los enlaces para restablecer o activar una contraseña anulan los anteriores; los de confirmar el correo no:
+     * si el paciente pidió varios, cualquiera de ellos sirve mientras no venza (antes, abrir uno viejo fallaba).
+     */
     @Transactional
     public String emitir(Usuario u, TokenCuenta.Tipo tipo) {
         LocalDateTime ahora = LocalDateTime.now();
-        tokens.anularPendientes(u, tipo, ahora);
+        if (tipo != TokenCuenta.Tipo.VERIFICAR) tokens.anularPendientes(u, tipo, ahora);
         byte[] b = new byte[32];
         RANDOM.nextBytes(b);
         String valor = Base64.getUrlEncoder().withoutPadding().encodeToString(b);
