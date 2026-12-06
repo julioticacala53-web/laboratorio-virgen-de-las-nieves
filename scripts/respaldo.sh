@@ -3,7 +3,9 @@
 # Para hacerlo cada día a las 2 a. m.:  crontab -e  →  0 2 * * * cd ~/clinica && bash scripts/respaldo.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
-set -a; source .env; set +a
+# Lee solo lo necesario del .env (sin ejecutarlo: algunos valores tienen espacios)
+DB_USER=$(grep -E '^DB_USER=' .env | cut -d= -f2-)
+DB_NAME=$(grep -E '^DB_NAME=' .env | cut -d= -f2-)
 mkdir -p respaldos
 archivo="respaldos/laboratorio-$(date +%F-%H%M).sql.gz"
 docker compose exec -T db pg_dump -U "$DB_USER" "$DB_NAME" | gzip > "$archivo"
