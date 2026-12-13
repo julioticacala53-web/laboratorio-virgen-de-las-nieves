@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../api.js'
-import { Icon } from './Icon.jsx'
+import { Icon, Marca } from './Icon.jsx'
 
 const INICIO = { de: 'bot', texto: '¡Hola! Soy el asistente del laboratorio. Te ayudo con horarios, precios, preparación, pagos y trámites.', sugerencias: ['¿Cuál es el horario?', '¿Cuánto cuesta el hemograma?', '¿Necesito ayuno para la glucosa?', '¿Cómo pago con Yape?'] }
 
@@ -35,7 +35,7 @@ export default function Chat() {
       <button className={`chat-fab ${abierto ? 'off' : ''}`} onClick={() => setAbierto(true)} aria-label="Abrir chat de ayuda"><Icon n="chat" /><span>¿Dudas?</span></button>
       {abierto && (
         <section className="chat" role="dialog" aria-label="Chat de consulta rápida">
-          <header><div><b>Asistente del laboratorio</b><small>Horarios, precios y preparación · no da diagnósticos</small></div>
+          <header><div className="who"><span className="ava"><Marca size={26} marcas={false} /></span><div><b>Asistente del laboratorio</b><small><i />En línea · horarios, precios y preparación</small></div></div>
             <button onClick={() => setAbierto(false)} aria-label="Cerrar chat"><Icon n="x" /></button></header>
           <div className="chat-body" aria-live="polite">
             {msgs.map((m, i) => (

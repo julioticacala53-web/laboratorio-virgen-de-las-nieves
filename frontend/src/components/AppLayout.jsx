@@ -4,7 +4,6 @@ import { useAuth } from '../auth.jsx'
 import { ROLES, api } from '../api.js'
 import { Icon, Logo } from './Icon.jsx'
 import Chat from './Chat.jsx'
-import TamanoTexto from './TamanoTexto.jsx'
 
 const STAFF = [['/personal', 'cal', 'Agenda'], ['/personal/laboratorio', 'micro', 'Laboratorio', 'lab'], ['/personal/pagos', 'wallet', 'Pagos', 'pagos'], ['/personal/pacientes', 'users', 'Pacientes']]
 const NAV = {
@@ -48,10 +47,10 @@ export default function AppLayout({ roles }) {
         <Link className="logo" to="/"><Logo size={38} small={ROLES[perfil.rol]} /></Link>
         {items.map(link)}
         <div className="me"><div className="av">{iniciales}</div><div><b>{perfil.nombre}</b><small>{perfil.email}</small></div></div>
-        <div className="side-foot"><TamanoTexto oscuro /><button onClick={salir}><Icon n="out" />Salir</button></div>
+        <div className="side-foot"><button onClick={salir}><Icon n="out" />Salir</button></div>
       </aside>
       <header className="mtop oscuro"><Link className="logo" to="/"><Logo size={34} small={ROLES[perfil.rol]} /></Link>
-        <div className="mtop-r"><TamanoTexto oscuro /><button className="av" onClick={salir} aria-label="Cerrar sesión" title="Cerrar sesión">{iniciales}</button></div></header>
+        <div className="mtop-r"><button className="av" onClick={salir} aria-label="Cerrar sesión" title="Cerrar sesión">{iniciales}</button></div></header>
       <main className="main" id="contenido"><Outlet /></main>
       <nav className="mtabs" aria-label="Menú">{items.map(link)}</nav>
       {perfil.rol === 'PACIENTE' && <Chat />}

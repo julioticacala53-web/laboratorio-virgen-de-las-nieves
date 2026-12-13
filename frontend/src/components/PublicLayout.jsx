@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { HOME, useAuth } from '../auth.jsx'
 import { Icon, Logo } from './Icon.jsx'
 import Chat from './Chat.jsx'
-import TamanoTexto from './TamanoTexto.jsx'
 
 export default function PublicLayout() {
   const [open, setOpen] = useState(false)
@@ -22,7 +21,7 @@ export default function PublicLayout() {
   return (
     <div className="pub oscuro">
       <a href="#contenido" className="skip">Saltar al contenido</a>
-      <div className="grano" aria-hidden="true" /><div className="vineta" aria-hidden="true" /><div className="avance" aria-hidden="true" />
+      <div className="avance" aria-hidden="true" />
       <header className={`top ${scroll ? 'scrolled' : ''}`}><div className="wrap">
         <Link className="logo" to="/" aria-label="Inicio"><Logo /></Link>
         <nav className={`nav ${open ? 'open' : ''}`} onClick={() => setOpen(false)} aria-label="Menú principal">
@@ -34,7 +33,6 @@ export default function PublicLayout() {
           {!perfil && <NavLink to="/registro" className="only-m">Crear cuenta</NavLink>}
         </nav>
         <div className="acts">
-          <TamanoTexto />
           {perfil
             ? <Link className="btn b-line" to={HOME[perfil.rol]}>Mi cuenta</Link>
             : <Link className="btn b-line" to="/ingresar">Ingresar</Link>}
