@@ -44,13 +44,13 @@ export default function AppLayout({ roles }) {
   return (
     <div className="app">
       <a href="#contenido" className="skip">Saltar al contenido</a>
-      <aside className="side" aria-label="Menú principal">
+      <aside className="side oscuro" aria-label="Menú principal">
         <Link className="logo" to="/"><Logo size={38} small={ROLES[perfil.rol]} /></Link>
         {items.map(link)}
         <div className="me"><div className="av">{iniciales}</div><div><b>{perfil.nombre}</b><small>{perfil.email}</small></div></div>
         <div className="side-foot"><TamanoTexto oscuro /><button onClick={salir}><Icon n="out" />Salir</button></div>
       </aside>
-      <header className="mtop"><Link className="logo" to="/"><Logo size={34} small={ROLES[perfil.rol]} /></Link>
+      <header className="mtop oscuro"><Link className="logo" to="/"><Logo size={34} small={ROLES[perfil.rol]} /></Link>
         <div className="mtop-r"><TamanoTexto oscuro /><button className="av" onClick={salir} aria-label="Cerrar sesión" title="Cerrar sesión">{iniciales}</button></div></header>
       <main className="main" id="contenido"><Outlet /></main>
       <nav className="mtabs" aria-label="Menú">{items.map(link)}</nav>

@@ -2,12 +2,11 @@ import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon.jsx'
 import { Footer } from '../components/PublicLayout.jsx'
-import Topo from '../components/Topo.jsx'
 import { useAnalisis } from '../useAnalisis.js'
 import { soles } from '../api.js'
-import { Cinta, Contador, FraseLuz, Palabras, useProgreso, useRevelar } from '../components/Efectos.jsx'
+import { Contador, useRevelar } from '../components/Efectos.jsx'
 
-/** Fila de la escala de referencia: zona normal, marcas y el valor. */
+/** Fila de la escala de referencia: zona normal, marcas y el valor (se usa en el informe). */
 export function Escala({ valor, min, max, lo, hi }) {
   const p = (v) => `${Math.max(2, Math.min(98, ((v - lo) / (hi - lo)) * 100))}%`
   const fuera = (min != null && valor < min) || (max != null && valor > max)
@@ -20,153 +19,183 @@ export function Escala({ valor, min, max, lo, hi }) {
   )
 }
 
-function Specimen() {
+/* Mezcla miel → terracota letra por letra (como un degradado, pero compatible con la animación). */
+const tono = (k, n) => {
+  const a = [0xe0, 0xb1, 0x55], b = [0xc9, 0x66, 0x3d], t = n > 1 ? k / (n - 1) : 0
+  return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`
+}
+
+/** Título que entra letra por letra; la parte en cursiva lleva el subrayado dibujado a mano. */
+function TituloLetras({ lineas }) {
+  let d = 0.1
+  const letras = (txt, color) => [...txt].map((ch, k) => {
+    const el = <span key={k} className="let" style={{ animationDelay: `${d.toFixed(2)}s`, color: color?.(k, txt.length) }}>{ch === ' ' ? ' ' : ch}</span>
+    d += 0.03
+    return el
+  })
   return (
-    <div className="specimen" data-rv style={{ '--d': '.6s' }} aria-label="Ejemplo de informe de resultados">
-      <div className="sp-h"><div><small>Informe · VN-2612-0041</small><b>Perfil lipídico</b></div><span className="st ok">Validado</span></div>
-      <div className="sp-row"><span>Colesterol total</span><b>186 <small className="muted">mg/dL</small></b><Escala valor={186} max={200} lo={100} hi={260} /></div>
-      <div className="sp-row"><span>Triglicéridos</span><b>162 <small className="muted">mg/dL</small></b><Escala valor={162} max={150} lo={40} hi={240} /></div>
-      <div className="sp-row"><span>HDL</span><b>52 <small className="muted">mg/dL</small></b><Escala valor={52} min={40} lo={20} hi={90} /></div>
-      <div className="sp-f"><span><Icon n="shield" style={{ width: 15, height: 15, verticalAlign: -3 }} /> Doble validación</span><span className="mono">K7MX·Q3TC·PA</span></div>
-    </div>
+    <h1 className="m-h1" aria-label={lineas.map((l) => l[0]).join(' ')}>
+      {lineas.map(([txt, em], i) => (
+        <span className="ln" key={i} aria-hidden="true">
+          {em
+            ? <em>{letras(txt, tono)}<svg className="subr" viewBox="0 0 300 12" preserveAspectRatio="none"><path d="M2 8 Q 50 2, 100 6 T 198 5 T 298 7" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" /></svg></em>
+            : letras(txt)}
+        </span>))}
+    </h1>
   )
 }
 
-const RESPALDO = ['Hemograma completo', 'Glucosa', 'Perfil lipídico', 'Perfil tiroideo', 'Examen de orina', 'Creatinina', 'Hemoglobina glicosilada', 'Grupo sanguíneo']
+/* QR decorativo de 5×5 (las casillas "b" quedan en blanco). */
+const QR = [1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1]
 
-const ETAPAS = [
-  ['Reserva y paga', 'Elige tus análisis, la hora y si vienes a la sede o vamos a tu casa. Paga con Yape o en caja.'],
+const PASOS = [
+  ['Reserva y paga', 'Elige tus análisis, la hora y si vienes a la sede o vamos a tu casa. Paga con Yape o en caja. La reserva queda confirmada al instante.'],
   ['Tomamos tu muestra', 'Un pinchazo rápido, en una sala tranquila. Tu tubo recibe un código único desde ese momento.'],
-  ['Sigue cada etapa', 'Recibida, en análisis, en validación. Cada cambio queda registrado con fecha y responsable.', true],
-  ['Dos firmas y listo', 'Otro profesional revisa y valida. Te llega un correo y descargas tu informe en PDF con QR.'],
+  ['Sigue cada etapa', 'Recibida, en análisis, en validación. Cada cambio queda registrado con fecha y responsable.'],
+  ['Dos firmas y listo', 'Otro profesional revisa y valida. Te llega un correo y descargas tu informe en PDF con QR verificable.'],
 ]
 
 export default function Inicio() {
   const nav = useNavigate()
   const [q, setQ] = useState('')
   const { lista, error } = useAnalisis()
-  const raiz = useRef(null), tubo = useRef(null)
+  const raiz = useRef(null)
   useRevelar(raiz)
-  useProgreso(tubo, { desde: 0.7, hasta: 0.6 })
-  const nombres = lista?.length ? lista.map((a) => a.nombre) : RESPALDO
   return (
-    <div className="inicio-c" ref={raiz}>
-      <section className="hero-c"><div className="wrap">
-        <div>
-          <span className="sello" data-rv><Icon n="shield" />Laboratorio clínico · Patología clínica</span>
-          <Palabras partes={[['Análisis clínicos con'], ['resultados confiables', 'em'], ['y en línea.']]} />
-          <p className="lead" data-rv style={{ '--d': '.35s' }}>Reserva en un minuto, paga con Yape y sigue tu muestra paso a paso. Cada resultado es revisado por dos profesionales y lo descargas con un código QR que prueba que es auténtico.</p>
-          <div className="hero-cta" data-rv style={{ '--d': '.45s' }}>
-            <Link className="btn b-blue grande" to="/cita">Reservar cita <Icon n="arrow" /></Link>
-            <Link className="btn b-line grande" to="/analisis">Ver análisis y precios</Link>
+    <div className="mi" ref={raiz}>
+      <section className="m-hero">
+        <div className="m-ekg" aria-hidden="true">
+          <svg viewBox="0 0 1200 800" preserveAspectRatio="none"><path d="M0 400 L180 400 L200 380 L220 420 L240 400 L500 400 L520 340 L540 460 L560 380 L580 400 L820 400 L840 380 L860 420 L880 400 L1200 400" /></svg>
+        </div>
+        <div className="m-blob" aria-hidden="true" />
+        <div className="m-grid">
+          <div>
+            <div className="m-meta mono-l" data-rv><span className="ln" />Laboratorio clínico · Patología clínica</div>
+            <TituloLetras lineas={[['Resultados que'], ['puedes verificar.', true]]} />
+            <p className="m-sub" data-rv style={{ '--d': '.12s' }}>Análisis clínicos con <strong>doble validación profesional</strong> y un código QR en cada informe. Sigues cada etapa de tu muestra, sin llamadas ni dudas.</p>
+            <div className="m-actions" data-rv style={{ '--d': '.24s' }}>
+              <Link className="btn b-blue" to="/cita">Reservar análisis <Icon n="arrow" /></Link>
+              <a className="btn b-line" href="#proceso">Ver el proceso</a>
+            </div>
           </div>
-          <div className="confianza" data-rv style={{ '--d': '.55s' }}>
-            <div><span className="ck"><Icon n="check" /></span><span><b>Doble validación</b>dos profesionales firman</span></div>
-            <div><span className="ck"><Icon n="check" /></span><span><b>Informe con QR</b>verificable en línea</span></div>
-            <div><span className="ck"><Icon n="check" /></span><span><b>Toma a domicilio</b>o en nuestra sede</span></div>
+          <div className="m-fig-w" data-rv style={{ '--d': '.12s' }}>
+            <div className="m-fig" aria-label="Ejemplo de informe de resultados">
+              <span className="m-fig-tag mono-l"><span className="punto" /> Informe · VN-2612-0041</span>
+              <div className="m-vals">
+                <div className="m-row"><span>Colesterol total</span><span className="v">186<small>mg/dL</small></span></div>
+                <div className="m-row"><span>Triglicéridos</span><span className="v alto">162<small>mg/dL</small></span></div>
+                <div className="m-row"><span>HDL</span><span className="v">52<small>mg/dL</small></span></div>
+                <div className="m-row"><span>Doble validación</span><span className="v mono" style={{ fontSize: 15 }}>K7·Q3·PA</span></div>
+              </div>
+              <div className="m-fig-f">
+                <div className="m-qr" aria-hidden="true">{QR.map((v, i) => <i key={i} className={v ? '' : 'b'} />)}</div>
+                <div className="m-qr-l"><strong>Verificable</strong>Escanea el QR del PDF para comprobar su autenticidad.</div>
+              </div>
+            </div>
           </div>
         </div>
-        <div className="foto-hero" data-rv style={{ '--d': '.2s' }}>
-          <img src="/img/hero.jpg" alt="Profesional del laboratorio revisando una muestra" />
-          <span className="etq"><i />Resultados en línea 24/7</span>
-          <Specimen />
+      </section>
+
+      <div className="m-trust" id="sede">
+        <div><span className="mono-l">Horario</span><strong>Lun–Vie 07–19 · Sáb 07–13</strong><span className="d">Toma de muestras 07–11</span></div>
+        <div><span className="mono-l">Dirección</span><strong>Av. Circunvalación 245</strong><span className="d">Primer piso · atención preferente</span></div>
+        <div><span className="mono-l">Contacto</span><strong><a href="tel:+5151321450" style={{ textDecoration: 'none' }}>(051) 32 1450</a> · 951 204 880</strong><span className="d">Paga con Yape o en caja</span></div>
+      </div>
+
+      <div className="m-tl">
+        <div className="m-tl-in">
+          <div className="m-tl-h">
+            <span className="mono-l raya" data-rv>Seguimiento de tu muestra</span>
+            <h2 data-rv>Cada paso de tu muestra, <em>visible</em> desde el inicio.</h2>
+          </div>
+          <div className="m-timeline" data-rv>
+            {[['07:42', 'Recibida', 'Código único asignado al tubo', 'ok'], ['08:15', 'En análisis', 'Equipos automatizados calibrados', 'ok'],
+              ['09:30', 'En validación', 'Segunda firma profesional', 'ahora'], ['—', 'Lista', 'PDF con QR verificable', '']].map(([h, t, d, e], k) => (
+              <div className={`t-step ${e}`} key={t}>
+                <span className="hora">{h}</span><div className="t-node">0{k + 1}</div><h3>{t}</h3><p>{d}</p>
+              </div>))}
+          </div>
         </div>
-      </div></section>
+      </div>
 
-      <Cinta items={nombres} />
-
-      <section className="band" style={{ paddingBlock: 'clamp(48px,6vw,80px)' }}><div className="wrap">
-        <div className="cifras">
-          <div data-rv><b><Contador hasta={2} /></b><span>profesionales validan cada resultado</span></div>
-          <div data-rv style={{ '--d': '.08s' }}><b><Contador hasta={lista?.length || 12} /></b><span>análisis con precio publicado</span></div>
-          <div data-rv style={{ '--d': '.16s' }}><b><Contador hasta={100} despues="%" /></b><span>de informes con QR verificable</span></div>
-          <div data-rv style={{ '--d': '.24s' }}><b>07:00</b><span>inicio de toma de muestras, lunes a sábado</span></div>
+      <section className="m-sec" id="proceso">
+        <div className="m-head" data-rv>
+          <span className="m-num raya">01 — Proceso</span>
+          <div><h2 className="m-title">Sabes exactamente<br />en qué <em>etapa</em> está.</h2>
+            <p className="m-lead">Cada cambio queda registrado con fecha y responsable. Sin incertidumbre, sin llamadas innecesarias.</p></div>
         </div>
-      </div></section>
-
-      <section className="band compromiso"><div className="wrap">
-        <span className="eyebrow" data-rv>Nuestro compromiso</span>
-        <FraseLuz texto="Cada muestra se procesa con equipos calibrados, la revisan dos profesionales y te llega al celular con un código que nadie puede falsificar." resaltar={[5, 6, 9, 10, 20, 21, 22]} />
-      </div></section>
-
-      <section className="band proceso" id="como"><div className="wrap tubo-wrap">
-        <div className="tubo-h">
-          <span className="eyebrow" data-rv>Cómo funciona</span>
-          <Palabras as="h2" style={{ marginTop: 16 }} partes={[['Del pinchazo al informe,'], ['sin incertidumbre.', 'em']]} />
-          <p className="muted" data-rv style={{ '--d': '.25s', marginTop: 14, maxWidth: '26em' }}>Siempre sabes en qué etapa está tu muestra. Cada cambio queda registrado con fecha y responsable.</p>
-          <div className="foto-m" data-rv style={{ '--d': '.35s' }}><img src="/img/toma.jpg" alt="Toma de muestra a un paciente" loading="lazy" style={{ objectPosition: '50% 30%' }} /></div>
-        </div>
-        <div className="tubo" ref={tubo}>
-          {ETAPAS.map(([t, d, chips], k) => (
-            <div className="etapa" key={t} style={{ '--k': (k + 0.2) / ETAPAS.length }}>
-              <span className="n">PASO 0{k + 1}</span><h3>{t}</h3><p>{d}</p>
-              {chips && <div className="estados"><span className="st wait">Recibida</span><span className="st new">En análisis</span><span className="st new">En validación</span><span className="st ok">Lista</span></div>}
+        <div className="m-bento">
+          {PASOS.map(([t, d], k) => (
+            <div className={`m-card b${k + 1}`} key={t} data-rv style={{ '--d': `${k * 0.12}s` }}>
+              <div><span className="mono-l">Paso 0{k + 1}</span><h3>{t}</h3><p>{d}</p>
+                {k === 2 && <div className="estados"><span className="st wait">Recibida</span><span className="st new">En análisis</span><span className="st new">En validación</span><span className="st ok">Lista</span></div>}
+              </div>
+              {k === 0 && <div className="m-big">01</div>}
+              {k === 3 && <Link to="/cita" className="flecha" aria-label="Reservar cita">→</Link>}
             </div>))}
         </div>
-      </div></section>
+      </section>
 
-      <section className="band"><div className="wrap">
-        <div className="sec-h"><div><span className="eyebrow" data-rv>Catálogo</span><Palabras as="h2" style={{ marginTop: 16 }} partes={[['Precios y preparación,'], ['a la vista.', 'em']]} /></div>
-          <form className="find" data-rv style={{ justifySelf: 'stretch' }} onSubmit={(e) => { e.preventDefault(); nav(`/analisis?q=${encodeURIComponent(q)}`) }}>
-            <label><Icon n="search" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Busca un análisis: glucosa, tiroides…" aria-label="Buscar análisis" /></label>
-            <button className="btn b-blue sm-btn">Buscar</button></form></div>
+      <section className="m-sec" style={{ paddingTop: 0 }}>
+        <div className="m-head" data-rv>
+          <span className="m-num raya">02 — Análisis</span>
+          <div><h2 className="m-title">Precios y preparación, <em>a la vista.</em></h2>
+            <form className="m-find" onSubmit={(e) => { e.preventDefault(); nav(`/analisis?q=${encodeURIComponent(q)}`) }}>
+              <label><Icon n="search" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Busca un análisis: glucosa, tiroides…" aria-label="Buscar análisis" /></label>
+              <button className="btn b-blue sm-btn">Buscar</button></form></div>
+        </div>
         {error && <p className="err" style={{ display: 'block' }}>{error}</p>}
-        <div className="lista">
-          <div className="li th"><span>Análisis</span><span>Preparación</span><span>Entrega</span><span style={{ textAlign: 'right' }}>Precio</span><span /></div>
+        <div className="m-list">
+          <div className="m-li th"><span>Análisis</span><span>Preparación</span><span>Entrega</span><span style={{ textAlign: 'right' }}>Precio</span><span /></div>
           {!lista && !error && <p className="loading">Cargando catálogo…</p>}
           {lista?.slice(0, 6).map((a, i) => (
-            <Link className="li" key={a.id} to={`/cita?a=${a.id}`} data-rv style={{ '--d': `${i * 0.06}s` }}>
+            <Link className="m-li" key={a.id} to={`/cita?a=${a.id}`} data-rv style={{ '--d': `${i * 0.06}s` }}>
               <span><span className="n">{a.nombre}</span><span className="c">{a.categoria}</span></span>
               <span className="pr">{a.preparacion}</span><span className="t">{a.entrega}</span>
               <span className="p">{soles(a.precio)}</span><Icon n="arrow" className="go" />
             </Link>))}
         </div>
-        {lista && <p style={{ marginTop: 22 }}><Link className="lnk" to="/analisis">Ver los {lista.length} análisis</Link></p>}
-      </div></section>
+        {lista && <Link className="m-mas" to="/analisis">Ver los {lista.length} análisis <Icon n="arrow" /></Link>}
+      </section>
 
-      <section className="band" style={{ paddingTop: 0 }}><div className="wrap">
-        <div className="sec-h"><div><span className="eyebrow" data-rv>Nuestro laboratorio</span><Palabras as="h2" style={{ marginTop: 16 }} partes={[['Tecnología y personal'], ['especializado.', 'em']]} /></div>
-          <p data-rv>Trabajamos con equipos automatizados y control de calidad en cada corrida, bajo la norma técnica de salud vigente.</p></div>
-        <div className="galeria">
-          {[['lab.jpg', 'Área de procesamiento', 'Analizadores automatizados para hematología y bioquímica.'],
-            ['microscopio.jpg', 'Control de calidad', 'Cada resultado se revisa antes de liberarse.'],
-            ['tubos.jpg', 'Trazabilidad', 'Cada tubo lleva un código único desde la toma.']].map(([img, t, d], i) => (
-            <figure key={t} data-rv style={{ '--d': `${i * 0.1}s` }}><div className="ph"><img src={`/img/${img}`} alt={t} loading="lazy" /></div><figcaption><b>{t}</b><span>{d}</span></figcaption></figure>))}
+      <section className="m-manif" id="compromiso">
+        <div className="m-manif-in">
+          <div className="m-manif-h" data-rv>
+            <span className="mono-l raya">03 — Compromiso</span>
+            <h2>Nada se publica sin una <em>segunda mirada.</em></h2>
+          </div>
+          <div className="m-prin">
+            {[['Dos firmas', 'Quien procesa tu muestra no puede publicarla. Otro profesional revisa y valida. Sin excepciones.'],
+              ['Verificable', 'Cada PDF lleva un código QR que permite comprobar en línea que lo emitimos nosotros.'],
+              ['Privado', 'Solo tú y el médico que asignemos ven tu resultado. Cada acceso queda registrado (Ley 29733 de protección de datos personales).']].map(([t, d], k) => (
+              <div className="m-pr" key={t} data-rv>
+                <span className="ghost" aria-hidden="true">0{k + 1}</span>
+                <span className="nl">0{k + 1} /</span>
+                <div><h3>{t}</h3><p>{d}</p></div>
+              </div>))}
+          </div>
         </div>
-      </div></section>
+      </section>
 
-      <section className="band" style={{ paddingTop: 0 }}><div className="wrap">
-        <div className="gar-n">
-          {[['shield', 'Dos firmas', 'Quien procesa tu muestra no puede publicarla. Otro profesional revisa y valida.'],
-            ['qr', 'Verificable', 'Cada PDF lleva un código QR para comprobar que lo emitimos nosotros.'],
-            ['lock', 'Privado', 'Solo tú y el médico que asignemos ven tu resultado. Cada acceso queda registrado (Ley 29733).'],
-            ['users', 'Tu médico, conectado', 'Le asignamos tu caso y lo recibe apenas se valida, sin papeles.']].map(([ic, t, d], i) => (
-            <div className="gcard" key={t} data-rv style={{ '--d': `${i * 0.07}s` }}>
-              <span className="gi"><Icon n={ic} /></span><h3>{t}</h3><p>{d}</p>
-            </div>))}
+      <section className="m-sec">
+        <h2 className="m-title" data-rv style={{ fontSize: 'clamp(1.9rem,3.6vw,3rem)', maxWidth: '20ch', marginBottom: 64 }}>Lo que puedes <em>esperar</em> siempre.</h2>
+        <div className="m-stats-g">
+          <div className="m-stat" data-rv><div className="num"><Contador hasta={2} /></div><span className="mono-l">Firmas por informe</span><p>Dos profesionales distintos revisan cada resultado antes de publicarlo.</p></div>
+          <div className="m-stat" data-rv style={{ '--d': '.12s' }}><div className="num"><Contador hasta={24} /><span className="suf">/7</span></div><span className="mono-l">Acceso en línea</span><p>Consulta tus resultados desde cualquier dispositivo, a cualquier hora.</p></div>
+          <div className="m-stat" data-rv style={{ '--d': '.24s' }}><div className="num"><Contador hasta={100} /><span className="suf">%</span></div><span className="mono-l">Informes con QR</span><p>Todos nuestros informes incluyen verificación de autenticidad.</p></div>
+          <div className="m-stat" data-rv style={{ '--d': '.36s' }}><div className="num"><Contador hasta={lista?.length || 12} /></div><span className="mono-l">Análisis disponibles</span><p>Con precio y preparación publicados en el catálogo.</p></div>
         </div>
-      </div></section>
+      </section>
 
-      <section className="band" id="sede" style={{ paddingTop: 0 }}><div className="wrap sede">
-        <div data-rv><figure className="duo" style={{ margin: 0 }}><img src="/img/sede.jpg" alt="Sala de espera de la sede" loading="lazy" /><figcaption>Sede principal</figcaption></figure></div>
-        <div>
-          <span className="eyebrow" data-rv>Visítanos</span>
-          <Palabras as="h2" style={{ marginTop: 16 }} partes={[['Una sala tranquila,'], ['sin colas.', 'em']]} />
-          <p className="muted" data-rv style={{ marginTop: 14, maxWidth: '30em' }}>Atención preferente para adultos mayores y gestantes. Si prefieres, vamos a tu casa.</p>
-          <div className="hours" data-rv style={{ '--d': '.15s' }}><div><span>Lunes a viernes</span><b>07:00 – 19:00</b></div><div><span>Sábados</span><b>07:00 – 13:00</b></div><div><span>Toma de muestras</span><b>07:00 – 11:00</b></div></div>
-          <div className="contact" data-rv style={{ '--d': '.25s' }}><div><Icon n="pin" />Av. Circunvalación 245, primer piso</div><div><Icon n="phone" /><span className="mono">(051) 32 1450 · 951 204 880</span></div></div>
+      <div className="m-cta">
+        <span className="mono-l" data-rv>Empieza hoy</span>
+        <h2 data-rv style={{ '--d': '.12s' }}>Tu próximo control<br />empieza <em>aquí.</em></h2>
+        <p data-rv style={{ '--d': '.24s' }}>Crea tu cuenta y reserva en un minuto. Tus resultados quedan guardados para compararlos en el tiempo.</p>
+        <div className="m-actions" data-rv style={{ '--d': '.3s' }}>
+          <Link className="btn b-blue" to="/registro">Crear cuenta</Link>
+          <Link className="btn b-line" to="/ingresar">Ya tengo cuenta</Link>
         </div>
-      </div></section>
-
-      <section style={{ paddingBottom: 0 }}><div className="wrap">
-        <div className="llamado" data-rv>
-          <Topo semilla={5} lineas={12} cumbre={[560, 380]} />
-          <div><Palabras as="h2" partes={[['¿Listo para tu'], ['próximo análisis?', 'em']]} />
-            <p>Crea tu cuenta y reserva en un minuto. Tus resultados quedan guardados para compararlos en tu próximo control.</p></div>
-          <div className="hero-cta">
-            <Link className="btn b-blanco grande" to="/registro">Crear mi cuenta</Link><Link className="btn b-borde grande" to="/ingresar">Ya tengo cuenta</Link></div>
-        </div>
-      </div></section>
+      </div>
       <Footer />
     </div>
   )
