@@ -20,9 +20,18 @@ PLANTILLA = pathlib.Path("/home/julio/6to/software/Guia_Producto_Feign_Resilienc
 SALIDA = RAIZ / "docs" / "Guia_Microservicios_Laboratorio.docx"
 FIG = RAIZ / "docs" / "figuras"
 PRU = RAIZ / "docs" / "pruebas"
-CITA = RAIZ / "ms-cita-service"
+INFRA = RAIZ / "infraestructura"
+MICRO = RAIZ / "microservicios"
+
+
+def carpeta(nombre):
+    """Ruta del proyecto: los 3 de infraestructura y los 6 microservicios están en carpetas separadas."""
+    return (INFRA if nombre.endswith("-server") else MICRO) / nombre
+
+
+CITA = MICRO / "ms-cita-service"
 JCITA = CITA / "src/main/java/com/ejemplo/mscita"
-ANA = RAIZ / "ms-analisis-service"
+ANA = MICRO / "ms-analisis-service"
 JANA = ANA / "src/main/java/com/ejemplo/msanalisis"
 
 TNR = "Times New Roman"
@@ -303,6 +312,25 @@ def arbol(raiz, prefijo_pkg):
     return "\n".join(lineas)
 
 
+ESTRUCTURA = """clinica/
+├── infraestructura/          servicios del docente (Guías 1 y 2)
+│   ├── ms-config-server/     :7070  configuración desde GitHub
+│   ├── ms-eureka-server/     :8761  registro de servicios
+│   └── ms-gateway-server/    :8080  único punto de entrada
+├── microservicios/           los 6 servicios del laboratorio
+│   ├── ms-usuario-service/   :8081  PostgreSQL ms_usuario
+│   ├── ms-analisis-service/  :8082 y :8083  MySQL ms_analisis
+│   ├── ms-cita-service/      :8084  PostgreSQL ms_cita
+│   ├── ms-pago-service/      :8085  MySQL ms_pago
+│   ├── ms-resultado-service/ :8086  PostgreSQL ms_resultado
+│   └── ms-auditoria-service/ :8087  PostgreSQL ms_auditoria
+├── frontend/                 página web (React) y Caddy
+├── bd/                       scripts que crean las 6 bases
+├── scripts/                  respaldo, actualización, correo y migración
+├── docs/                     esta guía, figuras y resultados de las pruebas
+└── docker-compose.yml        levanta los 14 contenedores"""
+
+
 # ------------------------------------------------------------------ Portada
 for texto, neg in (("Guía práctica: Laboratorio Clínico Virgen de las Nieves con microservicios, "
                     "Config Server, Eureka, Gateway, OpenFeign, Resilience4j y LoadBalancer", True),
@@ -382,7 +410,7 @@ filas2, usados = [], {}
 for nombre in ["ms-config-server", "ms-eureka-server", "ms-gateway-server", "ms-usuario-service",
                "ms-analisis-service", "ms-cita-service", "ms-pago-service", "ms-resultado-service",
                "ms-auditoria-service"]:
-    pom = RAIZ / nombre / "pom.xml"
+    pom = carpeta(nombre) / "pom.xml"
     deps = [d for d in dependencias(pom) if "test" not in d]
     ini = [INITIALIZR[d] for d in deps if d in INITIALIZR]
     man = sorted({MANUAL[d] for d in deps if d in MANUAL})
@@ -393,7 +421,7 @@ for nombre in ["ms-config-server", "ms-eureka-server", "ms-gateway-server", "ms-
     pkg = pkg.replace("msconfigserver", "msconfigserver")
     filas2.append([nombre, pkg, ", ".join(ini) + (f"\nAgregar en el pom: {', '.join(man)}" if man else "")])
 for f in filas2:
-    m = re.search(r"package (com\.ejemplo\.[a-z]+);", leer(next((RAIZ / f[0] / "src/main/java").rglob("*Application.java"))))
+    m = re.search(r"package (com\.ejemplo\.[a-z]+);", leer(next((carpeta(f[0]) / "src/main/java").rglob("*Application.java"))))
     f[1] = m.group(1)
 tabla("Datos de los proyectos", ["Proyecto", "Package name", "Dependencias en Initializr"], filas2, [2.3, 2.9, 4.6])
 tabla("Starters de cada dependencia", ["Dependencia en Initializr", "Starter / artefacto"],
@@ -406,8 +434,10 @@ parrafo("`bd/postgres-init.sql` (PostgreSQL):", sangria=False)
 codigo(leer(RAIZ / "bd/postgres-init.sql"))
 parrafo("`bd/mysql-init.sql` (MySQL):", sangria=False)
 codigo(leer(RAIZ / "bd/mysql-init.sql"))
-paso(2, "Crear cada proyecto en start.spring.io con los datos de la Tabla 2, descomprimirlo dentro de "
-        "`clinica/` y abrir la carpeta en IntelliJ.")
+paso(2, "Crear cada proyecto en start.spring.io con los datos de la Tabla 2 y descomprimirlo en su carpeta: "
+        "los 3 de infraestructura en `clinica/infraestructura/` y los 6 de negocio en `clinica/microservicios/`. "
+        "Abrir cada uno en IntelliJ. La carpeta del proyecto queda así:")
+codigo(ESTRUCTURA)
 paso(3, "Crear en GitHub, dentro del repositorio `ProyectoMS`, la carpeta `clinica-config/`. Ahí va un yml por "
         "servicio (`<servicio>-development.yml`) y uno común (`application-development.yml`).")
 
@@ -430,7 +460,7 @@ paso(4, "En GitHub, crear `clinica-config/application-development.yml`. El Confi
 codigo(leer(CONFIG / "application-development.yml"))
 paso(5, "Commit y push a `main`. El Config Server lee siempre la última versión de esa rama.")
 paso(6, "En `ms-config-server`, apuntar el repositorio a la carpeta nueva con `searchPaths`:")
-codigo(leer(RAIZ / "ms-config-server/src/main/resources/application.yml"))
+codigo(leer(INFRA / "ms-config-server/src/main/resources/application.yml"))
 figura("fig04-config-server.png", "Cómo obtiene su configuración cada microservicio",
        "Al arrancar, `ms-cita-service` pide `/ms-cita-service/development` al Config Server; este busca en "
        "GitHub `clinica-config/ms-cita-service-development.yml` y `application-development.yml` y le devuelve "

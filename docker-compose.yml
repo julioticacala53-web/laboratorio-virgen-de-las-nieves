@@ -71,7 +71,7 @@ services:
 
   # ---------------- Infraestructura Spring Cloud ----------------
   ms-config-server:
-    build: ./ms-config-server
+    build: ./infraestructura/ms-config-server
     container_name: ms-config-server
     restart: unless-stopped
     ports:
@@ -84,7 +84,7 @@ services:
     networks: [interna]
 
   ms-eureka-server:
-    build: ./ms-eureka-server
+    build: ./infraestructura/ms-eureka-server
     container_name: ms-eureka-server
     restart: unless-stopped
     depends_on:
@@ -102,7 +102,7 @@ services:
     networks: [interna]
 
   ms-gateway-server:
-    build: ./ms-gateway-server
+    build: ./infraestructura/ms-gateway-server
     container_name: ms-gateway-server
     restart: unless-stopped
     depends_on:
@@ -124,7 +124,7 @@ services:
   # ---------------- Microservicios de negocio ----------------
   ms-usuario-service:
     <<: *servicio
-    build: ./ms-usuario-service
+    build: ./microservicios/ms-usuario-service
     container_name: ms-usuario-service
     depends_on:
       postgres:
@@ -144,7 +144,7 @@ services:
 
   ms-analisis-service:
     <<: *servicio
-    build: ./ms-analisis-service
+    build: ./microservicios/ms-analisis-service
     container_name: ms-analisis-service
     depends_on:
       mysql:
@@ -161,7 +161,7 @@ services:
 
   ms-analisis-service-2:            # segunda instancia del catálogo (LoadBalancer)
     <<: *servicio
-    build: ./ms-analisis-service
+    build: ./microservicios/ms-analisis-service
     container_name: ms-analisis-service-2
     depends_on:
       mysql:
@@ -178,7 +178,7 @@ services:
 
   ms-cita-service:
     <<: *servicio
-    build: ./ms-cita-service
+    build: ./microservicios/ms-cita-service
     container_name: ms-cita-service
     depends_on:
       postgres:
@@ -195,7 +195,7 @@ services:
 
   ms-pago-service:
     <<: *servicio
-    build: ./ms-pago-service
+    build: ./microservicios/ms-pago-service
     container_name: ms-pago-service
     depends_on:
       mysql:
@@ -213,7 +213,7 @@ services:
 
   ms-resultado-service:
     <<: *servicio
-    build: ./ms-resultado-service
+    build: ./microservicios/ms-resultado-service
     container_name: ms-resultado-service
     depends_on:
       postgres:
@@ -230,7 +230,7 @@ services:
 
   ms-auditoria-service:
     <<: *servicio
-    build: ./ms-auditoria-service
+    build: ./microservicios/ms-auditoria-service
     container_name: ms-auditoria-service
     depends_on:
       postgres:

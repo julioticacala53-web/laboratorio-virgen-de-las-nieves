@@ -17,6 +17,30 @@ la versión anterior (una sola aplicación). La guía completa está en `docs/Gu
 | Correo | Gmail (contraseña de aplicación) · Mailpit en local |
 | Despliegue | Docker Compose (14 contenedores) en una VM Linux de Azure |
 
+## Estructura de carpetas
+
+```
+clinica/
+├── infraestructura/          servicios del docente (Guías 1 y 2)
+│   ├── ms-config-server/     :7070  configuración desde GitHub
+│   ├── ms-eureka-server/     :8761  registro de servicios
+│   └── ms-gateway-server/    :8080  único punto de entrada
+├── microservicios/           los 6 servicios del laboratorio (cada uno con su README de lectura)
+│   ├── ms-usuario-service/   :8081
+│   ├── ms-analisis-service/  :8082 y :8083
+│   ├── ms-cita-service/      :8084
+│   ├── ms-pago-service/      :8085
+│   ├── ms-resultado-service/ :8086
+│   └── ms-auditoria-service/ :8087
+├── frontend/                 página web (React) y Caddy
+├── bd/                       scripts que crean las 6 bases
+├── scripts/                  respaldo, actualización, correo y migración
+├── docs/                     guía en Word, figuras y resultados de las pruebas
+└── docker-compose.yml        levanta los 14 contenedores
+```
+
+Para leer el código, empieza por `microservicios/README.md`.
+
 ## Arquitectura
 
 ```
