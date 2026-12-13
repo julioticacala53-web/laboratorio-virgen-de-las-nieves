@@ -15,16 +15,13 @@ export default function PublicLayout() {
     f(); window.addEventListener('scroll', f, { passive: true })
     return () => window.removeEventListener('scroll', f)
   }, [])
-  // El inicio es "de noche" (oscuro); el resto del sitio sigue claro.
-  useEffect(() => {
-    const noche = pathname === '/'
-    document.documentElement.classList.toggle('noche', noche)
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', noche ? '#0A1016' : '#F5F3EE')
-    return () => document.documentElement.classList.remove('noche')
-  }, [pathname])
   return (
     <>
       <a href="#contenido" className="skip">Saltar al contenido</a>
+      <div className="infobar"><div className="wrap">
+        <div><span className="hor"><Icon n="clock" />Lun–Vie 07:00–19:00 · Sáb 07:00–13:00</span><span className="dir"><Icon n="pin" />Av. Circunvalación 245</span></div>
+        <div><a href="tel:+5151321450"><Icon n="phone" />(051) 32 1450</a><Link to="/verificar"><Icon n="qr" />Verificar informe</Link></div>
+      </div></div>
       <header className={`top ${scroll ? 'scrolled' : ''}`}><div className="wrap">
         <Link className="logo" to="/" aria-label="Inicio"><Logo /></Link>
         <nav className={`nav ${open ? 'open' : ''}`} onClick={() => setOpen(false)} aria-label="Menú principal">

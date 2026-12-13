@@ -4,7 +4,7 @@ import Topo from '../../components/Topo.jsx'
 export function LadoFoto({ titulo, texto }) {
   return (
     <div className="pic"><Topo semilla={3} lineas={18} /><div>
-      <span className="eyebrow" style={{ color: '#8C877D' }}>Un solo acceso</span>
+      <span className="eyebrow" style={{ color: '#A9BCCD' }}>Un solo acceso</span>
       <h2 style={{ marginTop: 18 }}>{titulo}</h2>
       <p>{texto}</p>
       <div className="roles">

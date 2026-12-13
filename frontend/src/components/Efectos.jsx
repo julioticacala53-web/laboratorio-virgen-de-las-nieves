@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 /*
- * Efectos del inicio ("el nevado de noche"). Sin librerías: IntersectionObserver, scroll y CSS.
+ * Efectos sobrios del inicio. Sin librerías: IntersectionObserver, scroll y CSS.
  * Si la persona pidió "reducir movimiento" en su sistema, todo queda quieto y visible.
  */
 export const quieto = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -107,54 +107,4 @@ export function Contador({ hasta, decimales = 0, antes = '', despues = '' }) {
     io.observe(el); return () => io.disconnect()
   }, [hasta])
   return <span ref={ref}>{antes}{v.toFixed(decimales)}{despues}</span>
-}
-
-/** Nieve que cae lenta en el fondo (canvas). Se pausa fuera de pantalla y con la pestaña oculta. */
-export function Nieve({ cantidad = 70 }) {
-  const ref = useRef(null)
-  useEffect(() => {
-    if (quieto()) return
-    const cv = ref.current, cx = cv.getContext('2d')
-    let w = 0, h = 0, raf = 0, visible = true
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    const ajustar = () => { w = cv.clientWidth; h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0) }
-    ajustar()
-    const copos = Array.from({ length: cantidad }, () => ({
-      x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.8 + 0.4,
-      v: Math.random() * 0.35 + 0.12, f: Math.random() * Math.PI * 2, a: Math.random() * 0.5 + 0.25,
-    }))
-    const dibujar = () => {
-      cx.clearRect(0, 0, w, h)
-      for (const c of copos) {
-        c.y += c.v; c.f += 0.01; c.x += Math.sin(c.f) * 0.25
-        if (c.y > h + 4) { c.y = -4; c.x = Math.random() * w }
-        cx.beginPath(); cx.arc(c.x, c.y, c.r, 0, Math.PI * 2)
-        cx.fillStyle = `rgba(226,238,246,${c.a})`; cx.fill()
-      }
-      raf = visible && !document.hidden ? requestAnimationFrame(dibujar) : 0
-    }
-    const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible && !raf) raf = requestAnimationFrame(dibujar) })
-    io.observe(cv)
-    const vis = () => { if (!document.hidden && visible && !raf) raf = requestAnimationFrame(dibujar) }
-    document.addEventListener('visibilitychange', vis); window.addEventListener('resize', ajustar)
-    raf = requestAnimationFrame(dibujar)
-    return () => { cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener('visibilitychange', vis); window.removeEventListener('resize', ajustar) }
-  }, [cantidad])
-  return <canvas ref={ref} className="nieve" aria-hidden="true" />
-}
-
-/** Luz que sigue al cursor en las tarjetas .foco y botones .mag que se acercan un poco al cursor. */
-export function useFoco(raiz) {
-  useEffect(() => {
-    const el = raiz.current; if (!el || quieto() || !window.matchMedia('(hover: hover)').matches) return
-    const mover = (e) => {
-      const t = e.target.closest?.('.foco')
-      if (t) { const r = t.getBoundingClientRect(); t.style.setProperty('--mx', `${e.clientX - r.left}px`); t.style.setProperty('--my', `${e.clientY - r.top}px`) }
-      const m = e.target.closest?.('.mag')
-      if (m) { const r = m.getBoundingClientRect(); m.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.18}px, ${(e.clientY - r.top - r.height / 2) * 0.28}px)` }
-    }
-    const salir = (e) => { const m = e.target.closest?.('.mag'); if (m && !m.contains(e.relatedTarget)) m.style.transform = '' }
-    el.addEventListener('pointermove', mover); el.addEventListener('pointerout', salir)
-    return () => { el.removeEventListener('pointermove', mover); el.removeEventListener('pointerout', salir) }
-  }, [raiz])
 }
