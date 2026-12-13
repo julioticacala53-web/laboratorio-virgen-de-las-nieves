@@ -11,3 +11,6 @@ respaldos/
 *.pem
 *.key
 respaldos-servidor/
+# Archivos de bloqueo de LibreOffice / Word
+.~lock.*#
+~$*

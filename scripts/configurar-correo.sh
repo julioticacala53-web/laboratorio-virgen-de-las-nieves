@@ -29,7 +29,8 @@ rm -f "$EML" /tmp/smtp-error.txt
 cambiar MAIL_HOST smtp.gmail.com; cambiar MAIL_PORT 587; cambiar MAIL_AUTH true; cambiar MAIL_STARTTLS true
 cambiar MAIL_USERNAME "$CORREO"; cambiar MAIL_PASSWORD "$CLAVE"; cambiar MAIL_FROM "$CORREO"
 chmod 600 .env
-sudo docker compose up -d backend >/dev/null 2>&1
+# Recrea los microservicios que envían correos para que lean el .env nuevo
+sudo docker compose up -d ms-usuario-service ms-cita-service ms-pago-service ms-resultado-service >/dev/null 2>&1
 echo "LISTO: Gmail aceptó la clave, te envió un correo de prueba a $CORREO y el portal ya usa Gmail."
 FIN
 printf '%s\n%s\n' "$CORREO" "$CLAVE" | ssh "$SERVIDOR" "bash -c $(printf '%q' "$REMOTO")"

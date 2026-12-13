@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepara una VM Ubuntu 22.04/24.04 nueva para el portal (ejecutar UNA vez con: bash scripts/instalar-vm.sh)
+# Prepara una VM Ubuntu 22.04/24.04 nueva para el portal (8 GB de RAM: son 14 contenedores) (ejecutar UNA vez con: bash scripts/instalar-vm.sh)
 # - Instala Docker, crea swap de 2 GB (VM pequeñas), activa el firewall (22, 80, 443) y las actualizaciones de seguridad.
 set -euo pipefail
 
@@ -39,6 +39,7 @@ Listo. Ahora:
   2) cd clinica && cp .env.example .env && nano .env
        - SITE_ADDRESS y APP_URL con el DNS de la VM
        - DB_PASSWORD y JWT_SECRET:  openssl rand -base64 48
-  3) docker compose up -d --build
+       - CLAVE_INTERNA (clave entre microservicios):  openssl rand -hex 24
+  3) docker compose up -d --build      (tarda 10-20 minutos la primera vez)
   4) Abre https://TU-DNS  (el certificado HTTPS se obtiene solo en ~30 segundos)
 MSG

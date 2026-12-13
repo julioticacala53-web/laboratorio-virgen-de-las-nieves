@@ -1,16 +1,45 @@
-# Portal Web — Laboratorio Clínico Virgen de las Nieves
+# Portal Web — Laboratorio Clínico Virgen de las Nieves (microservicios)
 
 Portal para reservar citas, pagar con Yape, seguir la muestra paso a paso y consultar resultados validados.
 Un solo ingreso (correo + contraseña) para **pacientes**, **médicos**, **personal** y **administrador**.
 
+Esta rama (`microservicios`) divide el sistema en **6 microservicios** con la arquitectura de las guías del curso:
+Config Server, Eureka, Gateway, OpenFeign, Circuit Breaker (Resilience4j) y LoadBalancer. La rama `main` conserva
+la versión anterior (una sola aplicación). La guía completa está en `docs/Guia_Microservicios_Laboratorio.docx`.
+
 | Capa | Tecnología |
 |---|---|
 | Frontend | React 19 + Vite + Tailwind 4 (diseño propio: azul andino / rojo clínico, fuentes locales) |
-| Backend | Java 21 + Spring Boot 3.5 (Web, Data JPA, Security, Validation, Mail, Flyway) · OpenPDF + ZXing |
-| Base de datos | PostgreSQL 16 (triggers de inmutabilidad y auditoría encadenada) |
-| Servidor web | Caddy 2 (HTTPS automático, cabeceras de seguridad, proxy `/api`) |
-| Correo | SMTP (correo institucional) · Mailpit en local |
-| Despliegue | Docker Compose en una VM Linux (Azure) |
+| Microservicios | Java 25 + Spring Boot 4.1.2 + Spring Cloud 2025.1.4 · OpenFeign · Resilience4j · springdoc (Swagger) |
+| Bases de datos | PostgreSQL 16 (4 bases, con triggers de inmutabilidad y auditoría encadenada) y MySQL 8.4 (2 bases) |
+| Configuración | Config Server leyendo GitHub: repositorio `ProyectoMS`, carpeta `clinica-config/` |
+| Servidor web | Caddy 2 (HTTPS automático, cabeceras de seguridad, proxy `/api` al Gateway) |
+| Correo | Gmail (contraseña de aplicación) · Mailpit en local |
+| Despliegue | Docker Compose (14 contenedores) en una VM Linux de Azure |
+
+## Arquitectura
+
+```
+Navegador ──HTTPS──> web (Caddy :443) ──/api──> ms-gateway-server :8080 ──lb://──> microservicio
+                                                        │
+              ms-config-server :7070 <── GitHub         └── ms-eureka-server :8761 (registro)
+```
+
+| Servicio | Puerto | Base de datos | Qué hace |
+|---|---|---|---|
+| `ms-config-server` | 7070 | — | Entrega la configuración de `clinica-config/` (GitHub) a todos |
+| `ms-eureka-server` | 8761 | — | Registro de servicios |
+| `ms-gateway-server` | 8080 | — | Único punto de entrada, rutas `lb://` y CORS |
+| `ms-usuario-service` | 8081 | PostgreSQL `ms_usuario` | Registro, ingreso (cookie JWT), cuentas, médicos y personal |
+| `ms-analisis-service` | 8082 y 8083 | MySQL `ms_analisis` | Catálogo de análisis y chat; **2 instancias** (LoadBalancer) |
+| `ms-cita-service` | 8084 | PostgreSQL `ms_cita` | Citas y recorrido de la muestra; llama a 4 servicios por Feign |
+| `ms-pago-service` | 8085 | MySQL `ms_pago` | Pagos con Yape o en sede y comprobantes |
+| `ms-resultado-service` | 8086 | PostgreSQL `ms_resultado` | Resultados, validación, PDF con QR y verificación pública |
+| `ms-auditoria-service` | 8087 | PostgreSQL `ms_auditoria` | Bitácora inmutable con hash encadenado |
+
+Entre servicios no hay claves foráneas: se guarda el id (`analisisIds`, `pacienteId`) y el dato completo se pide por
+OpenFeign a un campo `@Transient`. Las rutas `/interno/**` entre servicios exigen la cabecera `X-Clave-Interna`
+y el Gateway no las publica. Swagger de cada servicio: `http://localhost:<puerto>/doc/swagger-ui.html`.
 
 ## Funcionalidades (cumplimiento del Acta de Constitución)
 
@@ -34,26 +63,40 @@ Un solo ingreso (correo + contraseña) para **pacientes**, **médicos**, **perso
 ## Cuentas
 
 - **Administrador**: se crea al primer arranque con `ADMIN_EMAIL` (+ `ADMIN_PASSWORD`, o invitación por correo si se deja vacío).
-- **Demostración** (`DEMO_DATA=true`), correos `@example.com` (dominio reservado):
-
-| Rol | Correo | Contraseña |
-|---|---|---|
-| Paciente | rosa.quispe@example.com | Paciente2026 |
-| Médico | luis.condori@example.com | Medico2026 |
-| Personal (registra) | miguel.ccama@example.com | Personal2026 |
-| Personal (valida) | carmen.huanca@example.com | Personal2026 |
+- Los datos del sistema anterior se pasan a las 6 bases con `scripts/migrar-monolito.py` (ver abajo).
 
 ## Levantar en local (con Docker)
 
 ```bash
-cp .env.example .env        # cambia DB_PASSWORD, JWT_SECRET y ADMIN_EMAIL
+cp .env.example .env        # cambia DB_PASSWORD, JWT_SECRET, CLAVE_INTERNA y ADMIN_EMAIL
 docker compose up -d --build
-# Portal:            http://localhost:8088
+# Portal:            https://localhost
+# Eureka:            http://localhost:8761
+# Gateway:           http://localhost:8080/api/analisis
 # Correos de prueba: http://localhost:8025  (Mailpit)
-docker compose logs -f backend
-docker compose down              # detener (los datos quedan en el volumen)
-docker compose down -v           # detener y borrar la base (vuelve a cargar la demo)
+docker compose logs -f ms-cita-service
+docker compose down              # detener (los datos quedan en los volúmenes)
 ```
+
+Orden de arranque (lo respeta `depends_on`): bases de datos → config → eureka → microservicios → gateway → web.
+
+**Pasar los datos del sistema anterior** (una sola vez, con las bases recién creadas):
+```bash
+DB_PASSWORD=... python3 -I scripts/migrar-monolito.py respaldo-del-monolito.sql.gz
+```
+
+## Pruebas del curso
+
+Los resultados reales están en `docs/pruebas/` y explicados en la guía (Parte D):
+
+| Prueba | Cómo |
+|---|---|
+| Eureka | http://localhost:8761: 6 servicios + Gateway, el catálogo con 2 instancias |
+| Config | `curl -u root:123456 http://localhost:7070/ms-cita-service/development` |
+| CRUD | `POST/GET/PUT/DELETE http://localhost:8080/api/admin/catalogo` (sesión de administrador) |
+| OpenFeign | `GET http://localhost:8080/api/paciente/citas/{id}`: trae los análisis y el pago de otros servicios |
+| Circuit Breaker | `docker stop ms-analisis-service ms-analisis-service-2` y repetir el GET: 200 con fallback |
+| LoadBalancer | `docker logs ms-analisis-service` y `ms-analisis-service-2`: las llamadas se alternan |
 
 ## API (resumen)
 
@@ -69,36 +112,35 @@ docker compose down -v           # detener y borrar la base (vuelve a cargar la 
 
 La sesión viaja en una cookie HttpOnly; las peticiones que modifican datos envían la cabecera `X-XSRF-TOKEN`.
 
-## Despliegue en Azure (VM Ubuntu)
+## Despliegue en Azure
 
-1. **Crear la VM**: Ubuntu Server 24.04, clave SSH, puertos 22/80/443, IP pública estática con *DNS name label*
-   (ej. `labvirgen.eastus.cloudapp.azure.com`). Activa *Auto-shutdown* y una alerta de presupuesto.
-2. **Preparar la VM**:
-   ```bash
-   ssh -i clave.pem azureuser@IP
-   sudo apt update && sudo apt upgrade -y
-   curl -fsSL https://get.docker.com | sudo sh
-   sudo usermod -aG docker $USER && exit      # vuelve a entrar
-   # swap de 2 GB (necesario en tamaños B1s / 1 GB RAM)
-   sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
-   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
-   ```
-3. **Subir el proyecto** (con GitHub o con `scp -r`):
-   ```bash
-   git clone https://github.com/TU_USUARIO/clinica.git && cd clinica
-   cp .env.example .env && nano .env
-   #   DB_PASSWORD y JWT_SECRET nuevos (openssl rand -base64 48)
-   #   SITE_ADDRESS=labvirgen.eastus.cloudapp.azure.com
-   #   APP_URL=https://labvirgen.eastus.cloudapp.azure.com
-   #   HTTP_PORT=80  DEMO_DATA=false  ADMIN_EMAIL=tu-correo-institucional
-   #   MAIL_HOST / MAIL_USERNAME / MAIL_PASSWORD (ver .env.example)
-   docker compose up -d --build
-   ```
-4. Abre `https://TU_DNS` — Caddy obtiene el certificado HTTPS automáticamente.
+1. **Crear la VM**: Ubuntu Server 24.04, **8 GB de RAM** (`Standard_B2as_v2`), clave SSH, puertos 80/443 abiertos
+   y 22 solo desde tu IP, IP pública con *DNS name label*.
+2. **Preparar la VM** (una vez): copiar el proyecto y ejecutar `bash scripts/instalar-vm.sh`.
+3. **Configurar** `~/clinica/.env` en el servidor: `SITE_ADDRESS` y `APP_URL` con el DNS, `DB_PASSWORD`,
+   `JWT_SECRET`, `CLAVE_INTERNA`, `ADMIN_EMAIL` y el correo (`bash scripts/configurar-correo.sh tu@gmail.com` desde tu PC).
+4. `sudo docker compose up -d --build` y abrir `https://TU_DNS` (el certificado HTTPS se obtiene solo).
 
-**Actualizar**: `git pull && docker compose up -d --build`
+| Tarea | Comando |
+|---|---|
+| Actualizar el servidor con la versión de tu PC | `bash scripts/actualizar.sh` (desde tu PC) |
+| Respaldo de las 6 bases | `bash scripts/respaldo.sh` (en el servidor) → `respaldos/microservicios-*.tar.gz` |
+| Cambiar la cuenta de Gmail | `bash scripts/configurar-correo.sh tu@gmail.com` (desde tu PC) |
+| Ver Eureka o Swagger del servidor | `ssh -L 8761:localhost:8761 -L 8082:localhost:8082 labvirgen` y abrir http://localhost:8761 |
 
-**Respaldo de la base**: `docker compose exec db pg_dump -U laboratorio laboratorio > respaldo.sql`
+## Producción actual (Azure for Students)
+
+- **Portal:** https://labvirgen.northcentralus.cloudapp.azure.com (certificado Let's Encrypt, se renueva solo)
+- **VM:** `labvirgen-vm` · Ubuntu 24.04 · Standard_B2as_v2 (2 vCPU, 8 GB) · región northcentralus · grupo `clinica_grupo`
+- **Acceso:** `ssh labvirgen` (llave `~/.ssh/labvirgen_deploy`, usuario `julio`, sin contraseña). SSH solo desde la IP
+  autorizada en la regla `SSH-mi-IP` del firewall de Azure; desde otra red hay que agregar la IP nueva.
+- **Puertos abiertos a internet:** 80 (redirige a HTTPS) y 443. Config, Eureka, Gateway, servicios y bases están cerrados.
+
+Ahorrar crédito:
+```bash
+az vm deallocate -g clinica_grupo -n labvirgen-vm   # apagar (no cobra cómputo)
+az vm start      -g clinica_grupo -n labvirgen-vm   # encender (el portal vuelve solo en ~3 min)
+```
 
 ## Pendiente (siguientes iteraciones)
 
@@ -106,16 +148,3 @@ La sesión viaja en una cookie HttpOnly; las peticiones que modifican datos env�
 - Notificaciones por SMS / WhatsApp.
 - Firma digital del PDF con certificado.
 - Pruebas automatizadas en el repositorio y CI con GitHub Actions.
-
-## Producción actual (Azure for Students)
-
-- **Portal:** https://labvirgen.northcentralus.cloudapp.azure.com (certificado Let's Encrypt, se renueva solo)
-- **VM:** `labvirgen-vm` · Ubuntu 24.04 · Standard_B2als_v2 (2 vCPU, 4 GB) · región northcentralus · grupo `clinica_grupo`
-- **Puertos abiertos:** 22 (SSH solo con llave), 80 (redirige a HTTPS), 443 (HTTPS). Firewall `ufw` + `fail2ban` dentro de la VM.
-
-Ahorrar crédito (la suscripción de estudiante no permite el apagado automático):
-```bash
-az vm deallocate -g clinica_grupo -n labvirgen-vm   # apagar (no cobra cómputo)
-az vm start      -g clinica_grupo -n labvirgen-vm   # encender (el portal vuelve solo en ~1 min)
-```
-Ver correos de prueba del servidor: `ssh -L 8025:localhost:8025 julio@labvirgen.northcentralus.cloudapp.azure.com` y abrir http://localhost:8025
