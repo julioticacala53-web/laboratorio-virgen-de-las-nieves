@@ -1,0 +1,15 @@
+$ PATCH http://localhost:8080/api/personal/citas/44/estado  (cobro en sede → Feign a ms-pago-service)
+estado: RECIBIDA · muestra: M-261212-D9PQ · pago: CONFIRMADO SEDE · HTTP 200
+$ PATCH .../citas/44/estado  EN_ANALISIS
+HTTP 200
+$ GET http://localhost:8080/api/personal/citas/44/plantilla  (ms-resultado-service → Feign: ms-cita-service y ms-analisis-service)
+[('Hemograma completo', ['Hemoglobina', 'Hematocrito', 'Leucocitos', 'Neutrófilos', 'Linfocitos', 'Plaquetas']), ('Glucosa en ayunas', ['Glucosa en ayunas'])] HTTP 200
+$ PUT http://localhost:8080/api/personal/citas/44/resultado
+{"items":[{"prueba":"Hemoglobina","valor":13.2,"unidad":"g/dL","refMin":12,"refMax":17.5},{"prueba":"Glucosa","valor":118,"unidad":"mg/dL","refMin":70,"refMax":100}],"observacion":null}
+publicado: False · fuera de rango: 1 · HTTP 200
+$ POST http://localhost:8080/api/personal/citas/44/validar
+publicado: True · verificación: XAQGGE7E3G · validó: Prueba Administrador ( Dirección del laboratorio ) · HTTP 200
+$ GET http://localhost:8080/api/paciente/citas/44  (el paciente ve el historial)
+['Reservada', 'Muestra recibida', 'En análisis', 'En validación', 'Resultado publicado'] HTTP 200
+$ GET http://localhost:8080/api/paciente/resultados/44/pdf
+HTTP 200 · application/pdf · 36813 bytes

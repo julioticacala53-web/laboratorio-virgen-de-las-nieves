@@ -1,0 +1,11 @@
+$ GET https://localhost/  → 200 text/html; charset=utf-8
+$ GET https://localhost/api/analisis → 200
+$ GET https://localhost/api/info → 200
+$ GET https://localhost/api/auth/me → 204
+$ GET https://localhost/api/verificar/XAQGGE7E3G → 200
+$ POST https://localhost/api/chat → {"respuesta":"• Hemograma completo: S/ 25","sugerencias":["¿Cuál es el horario?","¿Hacen toma a domicilio?"],"enlaces":[{"texto":"Reservar Hemograma completo","ruta":"/cita?a=1"}]} · HTTP 200
+$ CORS preflight (Guía 4):
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: https://localhost
+Access-Control-Allow-Methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+Access-Control-Allow-Credentials: true

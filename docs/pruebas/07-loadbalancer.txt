@@ -1,0 +1,9 @@
+$ 6 veces: GET http://localhost:8080/api/paciente/citas/44   (ms-cita-service llama a ms-analisis-service por Feign)
+--- consola de ms-analisis-service
+18:47:45.692-05:00  Lote de análisis [1, 2] atendido por la instancia del puerto 8082
+18:47:45.771-05:00  Lote de análisis [1, 2] atendido por la instancia del puerto 8082
+18:47:45.859-05:00  Lote de análisis [1, 2] atendido por la instancia del puerto 8082
+--- consola de ms-analisis-service-2
+18:47:45.637-05:00  Lote de análisis [1, 2] atendido por la instancia del puerto 8083
+18:47:45.729-05:00  Lote de análisis [1, 2] atendido por la instancia del puerto 8083
+18:47:45.821-05:00  Lote de análisis [1, 2] atendido por la instancia del puerto 8083

@@ -1,0 +1,17 @@
+$ docker stop ms-analisis-service ms-analisis-service-2
+(detenidas)
+$ 8 veces: GET http://localhost:8080/api/paciente/citas/44
+1) HTTP 200 · 3050 ms · análisis: ['Servicio no disponible', 'Servicio no disponible']
+2) HTTP 200 · 3038 ms · análisis: ['Servicio no disponible', 'Servicio no disponible']
+3) HTTP 200 · 3038 ms · análisis: ['Servicio no disponible', 'Servicio no disponible']
+4) HTTP 200 · 3029 ms · análisis: ['Servicio no disponible', 'Servicio no disponible']
+5) HTTP 200 · 3039 ms · análisis: ['Servicio no disponible', 'Servicio no disponible']
+6) HTTP 200 · 27 ms · análisis: ['Servicio no disponible', 'Servicio no disponible']
+7) HTTP 200 · 27 ms · análisis: ['Servicio no disponible', 'Servicio no disponible']
+8) HTTP 200 · 25 ms · análisis: ['Servicio no disponible', 'Servicio no disponible']
+$ docker start ms-analisis-service ms-analisis-service-2
+(el catálogo volvió: 2 instancias UP en Eureka)
+1) HTTP 200 · análisis: ['Hemograma completo', 'Glucosa en ayunas']
+2) HTTP 200 · análisis: ['Hemograma completo', 'Glucosa en ayunas']
+3) HTTP 200 · análisis: ['Hemograma completo', 'Glucosa en ayunas']
+4) HTTP 200 · análisis: ['Hemograma completo', 'Glucosa en ayunas']

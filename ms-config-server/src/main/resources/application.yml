@@ -1,0 +1,16 @@
+server:
+  port: 7070
+spring:
+  application:
+    name: config-server
+  security:
+    user:
+      name: root
+      password: 123456
+  cloud:
+    config:
+      server:
+        git:
+          uri: https://github.com/julioticacala53-web/ProyectoMS.git
+          searchPaths: clinica-config
+          default-label: main

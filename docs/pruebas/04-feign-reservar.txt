@@ -1,0 +1,69 @@
+$ POST http://localhost:8080/api/paciente/citas   (ms-cita-service → Feign: ms-analisis-service, ms-usuario-service, ms-pago-service, ms-auditoria-service)
+{"analisisIds":[1,2],"modalidad":"SEDE","fechaHora":"2026-12-14T08:00:00","direccion":null,"medicoSolicitante":null,"tieneOrden":false,"metodoPago":"SEDE"}
+{
+    "id": 44,
+    "codigo": "VN-2612-0029",
+    "codigoMuestra": null,
+    "fechaHora": "2026-12-14T08:00:00",
+    "modalidad": "SEDE",
+    "direccion": null,
+    "estado": "PENDIENTE",
+    "total": 37.0,
+    "pacienteId": 22,
+    "paciente": "Prueba Paciente",
+    "dniPaciente": "00000002",
+    "celularPaciente": "900000002",
+    "medicoId": null,
+    "medico": null,
+    "medicoSolicitante": null,
+    "tieneOrden": false,
+    "analisis": [
+        {
+            "id": 1,
+            "codigo": "HEMO",
+            "nombre": "Hemograma completo",
+            "categoria": "Hematología",
+            "precio": 25.0,
+            "entrega": "Mismo día",
+            "preparacion": "No requiere ayuno",
+            "ayunoHoras": 0,
+            "requiereOrden": false,
+            "activo": true,
+            "parametros": null
+        },
+        {
+            "id": 2,
+            "codigo": "GLU",
+            "nombre": "Glucosa en ayunas",
+            "categoria": "Bioquímica",
+            "precio": 12.0,
+            "entrega": "Mismo día",
+            "preparacion": "Ayuno de 8 horas",
+            "ayunoHoras": 8,
+            "requiereOrden": false,
+            "activo": true,
+            "parametros": null
+        }
+    ],
+    "pago": {
+        "citaId": 44,
+        "metodo": "SEDE",
+        "estado": "PENDIENTE",
+        "monto": 37.0,
+        "operacion": null,
+        "celularPagador": null,
+        "tieneComprobante": false,
+        "reportadoEn": null,
+        "revisadoPor": null,
+        "revisadoEn": null,
+        "motivoRechazo": null
+    },
+    "eventos": null,
+    "pacienteNombres": "Prueba",
+    "pacienteEmail": "prueba.paciente@labvirgen.local",
+    "pacienteNacimiento": "1985-05-20",
+    "pacienteSexo": "F",
+    "medicoEmail": null,
+    "medicoCmp": null
+}
+HTTP 201

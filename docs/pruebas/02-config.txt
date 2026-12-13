@@ -1,0 +1,9 @@
+$ curl -u root:123456 http://localhost:7070/ms-cita-service/development
+name: ms-cita-service  profiles: ['development']  label: None  version: dadc832
+ - https://github.com/julioticacala53-web/ProyectoMS.git/clinica-config/ms-cita-service-development.yml → 30 propiedades
+ - https://github.com/julioticacala53-web/ProyectoMS.git/clinica-config/application-development.yml → 26 propiedades
+   server.port = 8084
+   spring.datasource.url = jdbc:postgresql://localhost:5432/ms_cita
+   spring.cloud.openfeign.circuitbreaker.enabled = True
+   resilience4j.circuitbreaker.configs.default.failure-rate-threshold = 50
+   resilience4j.timelimiter.configs.default.timeout-duration = 3s

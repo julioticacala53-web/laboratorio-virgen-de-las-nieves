@@ -1,11 +1,13 @@
-// Cliente HTTP del backend.
+// Cliente HTTP de la API. Todas las peticiones van a /api, que Caddy envía al API Gateway (ms-gateway-server).
 // La sesión viaja en una cookie HttpOnly (JavaScript no puede leerla). Para las peticiones que
 // cambian datos se envía la cabecera X-XSRF-TOKEN con el valor de la cookie XSRF-TOKEN (protección CSRF).
 
 const leerCookie = (n) => document.cookie.split('; ').find((c) => c.startsWith(n + '='))?.split('=')[1]
 
 export async function api(path, { method = 'GET', body, form } = {}) {
-  const headers = { Accept: 'application/json' }
+  // Equivalente a los interceptors de la Guía 4: cada petición lleva un id único y el nombre del cliente
+  // (el Gateway las deja pasar en su configuración CORS y responde con la cabecera X-Gateway).
+  const headers = { Accept: 'application/json', 'X-Request-Id': crypto.randomUUID?.() ?? String(Date.now()), 'X-Client': 'portal-web' }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   if (method !== 'GET') {
     let xsrf = leerCookie('XSRF-TOKEN')

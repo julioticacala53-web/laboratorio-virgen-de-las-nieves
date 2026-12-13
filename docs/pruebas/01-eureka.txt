@@ -1,0 +1,8 @@
+$ GET http://localhost:8761/eureka/apps
+MS-ANALISIS-SERVICE      ms-analisis-service-2:8083 UP, ms-analisis-service:8082 UP
+MS-AUDITORIA-SERVICE     ms-auditoria-service:8087 UP
+MS-CITA-SERVICE          ms-cita-service:8084 UP
+MS-GATEWAY-SERVER        ms-gateway-server:8080 UP
+MS-PAGO-SERVICE          ms-pago-service:8085 UP
+MS-RESULTADO-SERVICE     ms-resultado-service:8086 UP
+MS-USUARIO-SERVICE       ms-usuario-service:8081 UP

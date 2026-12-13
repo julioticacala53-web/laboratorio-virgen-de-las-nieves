@@ -1,0 +1,15 @@
+$ GET http://localhost:8080/api/verificar/XAQGGE7E3G   (público)
+{"valido":true,"codigo":"VN-2612-0029","paciente":"P. P. · DNI ****0002","analisis":"Hemograma completo, Glucosa en ayunas","fechaToma":"2026-12-14","validadoEn":"2026-12-12T18:47:30.817485","validadoPor":"Prueba Administrador"}
+HTTP 200
+$ GET http://localhost:8080/api/admin/auditoria/verificar
+{"integra":true,"registros":114,"primerAlterado":""}
+HTTP 200
+$ GET http://localhost:8080/api/admin/auditoria?pagina=0  (últimas acciones)
+  114 PDF_DESCARGADO · prueba.paciente@labvirgen.local · VN-2612-0029
+  113 RESULTADO_VALIDADO · prueba.admin@labvirgen.local · VN-2612-0029 · verificación XAQGGE7E3G
+  112 RESULTADO_REGISTRADO · prueba.admin@labvirgen.local · VN-2612-0029 · 2 valores
+  111 ESTADO_CAMBIADO · prueba.admin@labvirgen.local · VN-2612-0029: RECIBIDA → EN_ANALISIS
+  110 ESTADO_CAMBIADO · prueba.admin@labvirgen.local · VN-2612-0029: PENDIENTE → RECIBIDA (Código de muestra M-2612
+  109 PAGO_COBRADO_SEDE · prueba.admin@labvirgen.local · VN-2612-0029 · S/ 37.00
+  108 CITA_RESERVADA · prueba.paciente@labvirgen.local · VN-2612-0029 · 2026-12-14T08:00 · SEDE · S/ 37.00
+  107 LOGIN_OK · prueba.admin@labvirgen.local · Ingreso como ADMIN

@@ -1,0 +1,24 @@
+$ GET http://localhost:8080/api/analisis/1
+HTTP/1.1 200 OK
+X-Gateway: ms-gateway-server
+{"id":1,"codigo":"HEMO","nombre":"Hemograma completo","categoria":"Hematología","precio":25.00,"entrega":"Mismo día","preparacion":"No requiere ayuno","ayunoHoras":0,"requiereOrden":false,"activo":true,"parametros":[{"nombre":"Hemoglobina","unidad":"g/dL","refMin":12,"refMax":17.5},{"nombre":"Hematocrito","unidad":"%","refMin":36,"refMax":52},{"nombre":"Leucocitos","unidad":"×10³/µL","refMin":4.5,"refMax":11},{"nombre":"Neutrófilos","unidad":"%","refMin":40,"refMax":70},{"nombre":"Linfocitos","unidad":"%","refMin":20,"refMax":40},{"nombre":"Plaquetas","unidad":"×10³/µL","refMin":150,"refMax":450}]}
+
+$ POST http://localhost:8080/api/admin/catalogo
+{"codigo":"VITD","nombre":"Vitamina D","categoria":"Bioquímica","precio":85.00,"entrega":"2 días","preparacion":"No requiere ayuno","ayunoHoras":0,"requiereOrden":false,"activo":true,"parametros":[{"nombre":"25-OH Vitamina D","unidad":"ng/mL","refMin":30,"refMax":100}]}
+{"id":13,"codigo":"VITD","nombre":"Vitamina D","categoria":"Bioquímica","precio":85.00,"entrega":"2 días","preparacion":"No requiere ayuno","ayunoHoras":0,"requiereOrden":false,"activo":true,"parametros":[{"nombre":"25-OH Vitamina D","unidad":"ng/mL","refMin":30,"refMax":100}]}
+HTTP 201
+
+$ PUT http://localhost:8080/api/admin/catalogo/13
+{"codigo":"VITD","nombre":"Vitamina D","categoria":"Bioquímica","precio":79.90,"entrega":"2 días","preparacion":"No requiere ayuno","ayunoHoras":0,"requiereOrden":false,"activo":true,"parametros":[{"nombre":"25-OH Vitamina D","unidad":"ng/mL","refMin":30,"refMax":100}]}
+{"id":13,"codigo":"VITD","nombre":"Vitamina D","categoria":"Bioquímica","precio":79.90,"entrega":"2 días","preparacion":"No requiere ayuno","ayunoHoras":0,"requiereOrden":false,"activo":true,"parametros":[{"nombre":"25-OH Vitamina D","unidad":"ng/mL","refMin":30,"refMax":100}]}
+HTTP 200
+
+$ DELETE http://localhost:8080/api/admin/catalogo/13
+
+HTTP 204
+
+$ GET http://localhost:8080/api/analisis/13   (desactivado: ya no se ofrece, pero se conserva)
+{"id":13,"codigo":"VITD","nombre":"Vitamina D","categoria":"Bioquímica","precio":79.90,"entrega":"2 días","preparacion":"No requiere ayuno","ayunoHoras":0,"requiereOrden":false,"activo":false,"parametros":[{"nombre":"25-OH Vitamina D","unidad":"ng/mL","refMin":30,"refMax":100}]}
+HTTP 200
+$ POST sin sesión → 403
+HTTP 403

@@ -1,56 +1,254 @@
-# Portal del Laboratorio Clínico Virgen de las Nieves
+# Portal del Laboratorio Clínico Virgen de las Nieves — arquitectura de microservicios
 # Uso: cp .env.example .env  →  docker compose up -d --build
+# Dentro de Docker "localhost" es el propio contenedor: las variables de entorno reemplazan
+# las direcciones del yml de GitHub (Config Server) por el nombre de cada servicio.
+x-config: &config
+  SPRING_CONFIG_IMPORT: optional:configserver:http://root:123456@ms-config-server:7070
+x-eureka: &eureka
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://ms-eureka-server:8761/eureka/
+  # Registrarse con la IP del contenedor: si un servicio se reinicia (IP nueva) el Gateway no usa una dirección vieja en caché
+  EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+x-comun: &comun
+  TZ: America/Lima
+  DB_PASSWORD: ${DB_PASSWORD:-123456}
+  JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+  CLAVE_INTERNA: ${CLAVE_INTERNA:?Define CLAVE_INTERNA en .env}
+  APP_URL: ${APP_URL:-https://localhost}
+  MAIL_HOST: ${MAIL_HOST:-mailpit}
+  MAIL_PORT: ${MAIL_PORT:-1025}
+  MAIL_USERNAME: ${MAIL_USERNAME:-}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+  MAIL_AUTH: ${MAIL_AUTH:-false}
+  MAIL_STARTTLS: ${MAIL_STARTTLS:-false}
+  MAIL_FROM: ${MAIL_FROM:-no-responder@labvirgen.local}
+  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Laboratorio Virgen de las Nieves}
+x-servicio: &servicio
+  restart: unless-stopped
+  mem_limit: 400m
+  networks: [interna]
+
 services:
-  db:
-    image: postgres:16-alpine
+  # ---------------- Bases de datos (una por microservicio) ----------------
+  postgres:
+    image: postgres:16
+    container_name: postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${DB_NAME}
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-123456}
       TZ: America/Lima
+    ports:
+      - "127.0.0.1:5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata_ms:/var/lib/postgresql/data
+      - ./bd/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
       retries: 10
     mem_limit: 256m
     networks: [interna]
 
-  backend:
-    build: ./backend
+  mysql:
+    image: mysql:8.4
+    container_name: mysql
     restart: unless-stopped
     environment:
-      DB_URL: jdbc:postgresql://db:5432/${DB_NAME}
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-123456}
+      TZ: America/Lima
+    command: ["--performance-schema=OFF", "--innodb-buffer-pool-size=64M"]
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysqldata_ms:/var/lib/mysql
+      - ./bd/mysql-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      retries: 20
+    mem_limit: 384m
+    networks: [interna]
+
+  # ---------------- Infraestructura Spring Cloud ----------------
+  ms-config-server:
+    build: ./ms-config-server
+    container_name: ms-config-server
+    restart: unless-stopped
+    ports:
+      - "7070:7070"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/7070'"]
+      interval: 5s
+      retries: 30
+    mem_limit: 320m
+    networks: [interna]
+
+  ms-eureka-server:
+    build: ./ms-eureka-server
+    container_name: ms-eureka-server
+    restart: unless-stopped
+    depends_on:
+      ms-config-server:
+        condition: service_healthy
+    environment:
+      <<: *config
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8761'"]
+      interval: 5s
+      retries: 30
+    mem_limit: 320m
+    networks: [interna]
+
+  ms-gateway-server:
+    build: ./ms-gateway-server
+    container_name: ms-gateway-server
+    restart: unless-stopped
+    depends_on:
+      ms-eureka-server:
+        condition: service_healthy
+    environment:
+      <<: [*config, *eureka]
+      EUREKA_INSTANCE_HOSTNAME: ms-gateway-server
       APP_URL: ${APP_URL:-https://localhost}
-      DEMO_DATA: ${DEMO_DATA:-false}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8080'"]
+      interval: 5s
+      retries: 30
+    mem_limit: 320m
+    networks: [interna]
+
+  # ---------------- Microservicios de negocio ----------------
+  ms-usuario-service:
+    <<: *servicio
+    build: ./ms-usuario-service
+    container_name: ms-usuario-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ms-eureka-server:
+        condition: service_healthy
+    environment:
+      <<: [*config, *eureka, *comun]
+      EUREKA_INSTANCE_HOSTNAME: ms-usuario-service
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ms_usuario
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       ADMIN_NOMBRES: ${ADMIN_NOMBRES:-Administrador}
       ADMIN_APELLIDOS: ${ADMIN_APELLIDOS:-del Laboratorio}
+    ports:
+      - "8081:8081"
+
+  ms-analisis-service:
+    <<: *servicio
+    build: ./ms-analisis-service
+    container_name: ms-analisis-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ms-eureka-server:
+        condition: service_healthy
+    environment:
+      <<: [*config, *eureka, *comun]
+      EUREKA_INSTANCE_HOSTNAME: ms-analisis-service
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ms_analisis?useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true
+      PORT: 8082
+    ports:
+      - "8082:8082"
+
+  ms-analisis-service-2:            # segunda instancia del catálogo (LoadBalancer)
+    <<: *servicio
+    build: ./ms-analisis-service
+    container_name: ms-analisis-service-2
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ms-eureka-server:
+        condition: service_healthy
+    environment:
+      <<: [*config, *eureka, *comun]
+      EUREKA_INSTANCE_HOSTNAME: ms-analisis-service-2
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ms_analisis?useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true
+      PORT: 8083
+    ports:
+      - "8083:8083"
+
+  ms-cita-service:
+    <<: *servicio
+    build: ./ms-cita-service
+    container_name: ms-cita-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ms-eureka-server:
+        condition: service_healthy
+    environment:
+      <<: [*config, *eureka, *comun]
+      EUREKA_INSTANCE_HOSTNAME: ms-cita-service
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ms_cita
+
+    ports:
+      - "8084:8084"
+
+  ms-pago-service:
+    <<: *servicio
+    build: ./ms-pago-service
+    container_name: ms-pago-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ms-eureka-server:
+        condition: service_healthy
+    environment:
+      <<: [*config, *eureka, *comun]
+      EUREKA_INSTANCE_HOSTNAME: ms-pago-service
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ms_pago?useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true
       YAPE_NUMERO: ${YAPE_NUMERO:-}
       YAPE_TITULAR: ${YAPE_TITULAR:-}
-      MAIL_HOST: ${MAIL_HOST:-mailpit}
-      MAIL_PORT: ${MAIL_PORT:-1025}
-      MAIL_USERNAME: ${MAIL_USERNAME:-}
-      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-      MAIL_AUTH: ${MAIL_AUTH:-false}
-      MAIL_STARTTLS: ${MAIL_STARTTLS:-false}
-      MAIL_FROM: ${MAIL_FROM:-no-responder@labvirgen.local}
-      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Laboratorio Virgen de las Nieves}
-      TZ: America/Lima
-    depends_on:
-      db:
-        condition: service_healthy
-    mem_limit: 640m
-    networks: [interna]
+    ports:
+      - "8085:8085"
 
+  ms-resultado-service:
+    <<: *servicio
+    build: ./ms-resultado-service
+    container_name: ms-resultado-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ms-eureka-server:
+        condition: service_healthy
+    environment:
+      <<: [*config, *eureka, *comun]
+      EUREKA_INSTANCE_HOSTNAME: ms-resultado-service
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ms_resultado
+
+    ports:
+      - "8086:8086"
+
+  ms-auditoria-service:
+    <<: *servicio
+    build: ./ms-auditoria-service
+    container_name: ms-auditoria-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ms-eureka-server:
+        condition: service_healthy
+    environment:
+      <<: [*config, *eureka, *comun]
+      EUREKA_INSTANCE_HOSTNAME: ms-auditoria-service
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ms_auditoria
+
+    ports:
+      - "8087:8087"
+
+  # ---------------- Frontend (React) + Caddy: HTTPS y proxy de /api al Gateway ----------------
   web:
     build: ./frontend
+    container_name: web
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:2019/config/"]
       interval: 30s
@@ -66,13 +264,14 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
-      - backend
+      - ms-gateway-server
     networks: [interna]
 
-  # Bandeja de correo de pruebas: captura todos los correos y los muestra en http://localhost:8025
-  # (solo accesible desde la propia máquina). En la nube se usa el SMTP real de MAIL_HOST.
+  # Bandeja de correo de pruebas: captura los correos y los muestra en http://localhost:8025.
+  # En la nube se usa el SMTP real (MAIL_HOST).
   mailpit:
     image: axllent/mailpit:latest
+    container_name: mailpit
     restart: unless-stopped
     ports:
       - "127.0.0.1:8025:8025"
@@ -83,6 +282,7 @@ networks:
   interna:
 
 volumes:
-  pgdata:
+  pgdata_ms:
+  mysqldata_ms:
   caddy_data:
   caddy_config:

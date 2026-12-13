@@ -9,7 +9,7 @@
 
 	# La API (Spring Boot) solo es accesible a través de este proxy; /actuator no se publica.
 	handle /api/* {
-		reverse_proxy backend:8080
+		reverse_proxy ms-gateway-server:8080
 	}
 
 	handle {

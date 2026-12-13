@@ -10,3 +10,4 @@ respaldos/
 .vscode/
 *.pem
 *.key
+respaldos-servidor/

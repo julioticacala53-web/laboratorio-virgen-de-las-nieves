@@ -1,0 +1,8 @@
+$ PostgreSQL (postgres:5432)
+  ms_usuario: token_cuenta(18), usuario(22)
+  ms_cita: cita(44), cita_analisis(54), cita_evento(192)
+  ms_resultado: resultado(36), resultado_item(64)
+  ms_auditoria: auditoria(114)
+$ MySQL (mysql:3306)
+  ms_analisis: analisis(13), analisis_parametro(29)
+  ms_pago: comprobante(0), configuracion(1), pago(44)
