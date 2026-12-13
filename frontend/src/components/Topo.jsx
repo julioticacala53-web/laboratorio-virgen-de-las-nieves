@@ -37,7 +37,7 @@ export default function Topo({ className = 'topo', lineas = 16, semilla = 1, cum
   }, [lineas, semilla, cumbre])
   return (
     <svg className={className} viewBox="0 0 1120 760" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1">
-      {paths.map((d, i) => <path key={i} d={d} strokeWidth={i % 4 === 3 ? 1.4 : 0.8} />)}
+      {paths.map((d, i) => <path key={i} d={d} pathLength="1" style={{ '--i': i }} strokeWidth={i % 4 === 3 ? 1.4 : 0.8} />)}
     </svg>
   )
 }

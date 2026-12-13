@@ -15,6 +15,13 @@ export default function PublicLayout() {
     f(); window.addEventListener('scroll', f, { passive: true })
     return () => window.removeEventListener('scroll', f)
   }, [])
+  // El inicio es "de noche" (oscuro); el resto del sitio sigue claro.
+  useEffect(() => {
+    const noche = pathname === '/'
+    document.documentElement.classList.toggle('noche', noche)
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', noche ? '#0A1016' : '#F5F3EE')
+    return () => document.documentElement.classList.remove('noche')
+  }, [pathname])
   return (
     <>
       <a href="#contenido" className="skip">Saltar al contenido</a>
