@@ -32,14 +32,20 @@ FIG = R.parent / "figuras"
 
 # ---------------------------------------------------------------- Portada (completar)
 DATOS = {
-    "universidad": "Universidad Nacional de Juliaca",
-    "escuela": "Escuela Profesional de Ingeniería de Software y Sistemas",
-    "curso": "[Nombre del curso]",
+    "facultad": "FACULTAD DE CIENCIAS DE LA INGENIERÍA",
+    "escuela": "ESCUELA PROFESIONAL DE SOFTWARE Y SISTEMAS",
+    "titulo_trabajo": "LabVirgen: aplicativo web y móvil con arquitectura de microservicios para el Laboratorio Clínico Virgen de las Nieves",
+    "curso": "[Nombre de la asignatura]",
     "docente": "[Nombre del docente]",
-    # Ordenados alfabéticamente por apellido paterno
-    "integrantes": sorted(["Ticacala Mamani, Julio Smith", "Ttito Aroquipa, Yoni Boris",
-                           "Iquise Vargas, Alex Sandro", "Chipana Masco, Jhon Alex"]),
+    # Nombres y apellidos, ordenados alfabéticamente por apellido paterno
+    "integrantes": [n for _, n in sorted([
+        ("Chipana Masco", "Jhon Alex Chipana Masco"),
+        ("Iquise Vargas", "Alex Sandro Iquise Vargas"),
+        ("Ticacala Mamani", "Julio Smith Ticacala Mamani"),
+        ("Ttito Aroquipa", "Yoni Boris Ttito Aroquipa"),
+    ])],
     "ciclo": "VI",
+    "fecha": "14 de diciembre de 2026",
     "anio": "2026",
 }
 WEB = "https://labvirgen.northcentralus.cloudapp.azure.com"
@@ -369,54 +375,34 @@ class Manual:
 
     # ---------------------------------------------------------- portada e índice
     def portada(self):
-        """Carátula al estilo de los trabajos de la UNAJ: logo, universidad, escuela, título, curso, docente e integrantes."""
+        """Carátula con el formato de los informes del grupo (UNAJ): todo centrado, Times New Roman."""
         d = self.doc
-        AZUL = RGBColor(0x0B, 0x2F, 0x8A)
-        def linea(texto, tam, negrita=False, cursiva=False, antes=0, despues=4, color=None):
+        def linea(partes, tam=12, antes=0, despues=4):
             p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.space_before = Pt(antes); p.paragraph_format.space_after = Pt(despues)
-            p.paragraph_format.line_spacing = 1.1
-            r = p.add_run(texto); r.font.size = Pt(tam); r.bold = negrita; r.italic = cursiva
-            if color: r.font.color.rgb = color
+            p.paragraph_format.line_spacing = 1.5
+            for texto, negrita in ([(partes, True)] if isinstance(partes, str) else partes):
+                r = p.add_run(texto); r.bold = negrita; r.font.size = Pt(tam)
             return p
-        logo = R / "recursos" / "logo_unaj.png"
+        linea("UNIVERSIDAD NACIONAL DE JULIACA", 16, antes=14, despues=2)
+        linea(DATOS["facultad"], 14, despues=2)
+        linea(DATOS["escuela"], 14, despues=18)
+        logo = R / "recursos" / "logo_unaj_3d.png"
         if logo.exists():
-            p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after = Pt(6)
-            p.add_run().add_picture(str(logo), width=Cm(7.5))
-        linea(DATOS["universidad"].upper(), 16, True, despues=2, color=AZUL)
-        linea(DATOS["escuela"].upper(), 12, True, despues=0)
-        # línea divisoria
-        p = d.add_paragraph(); p.paragraph_format.space_after = Pt(26)
-        pPr = p._p.get_or_add_pPr(); bd = OxmlElement("w:pBdr"); b_ = OxmlElement("w:bottom")
-        for k, v in (("val", "single"), ("sz", "12"), ("space", "1"), ("color", "0B2F8A")):
-            b_.set(qn(f"w:{k}"), v)
-        bd.append(b_); pPr.append(bd)
-        linea(self.titulo.upper(), 24, True, despues=6, color=AZUL)
-        linea(self.descripcion, 12, cursiva=True, despues=22)
-        icono = R.parent.parent / "frontend" / "public" / "icon-512.png"
-        if icono.exists():
-            p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after = Pt(2)
-            p.add_run().add_picture(str(icono), width=Cm(2.2))
-        linea("LabVirgen — Laboratorio Clínico Virgen de las Nieves", 14, True, despues=0)
-        linea("Aplicativo web y móvil con arquitectura de microservicios", 12, cursiva=True, despues=26)
-        # datos del curso en dos columnas, sin bordes
-        filas = [("CURSO", DATOS["curso"]), ("DOCENTE", DATOS["docente"]), ("INTEGRANTES", "\n".join(DATOS["integrantes"])),
-                 ("CICLO", DATOS["ciclo"])]
-        t = d.add_table(rows=len(filas), cols=3); t.alignment = WD_TABLE_ALIGNMENT.CENTER
-        for i, (k, v) in enumerate(filas):
-            c0, c1, c2 = t.rows[i].cells
-            for c in (c0, c1, c2):
-                c.paragraphs[0].paragraph_format.space_after = Pt(5)
-            r = c0.paragraphs[0].add_run(k); r.bold = True; r.font.size = Pt(12)
-            c1.paragraphs[0].add_run(":").bold = True
-            for j, n in enumerate(v.split("\n")):
-                q = c2.paragraphs[0] if j == 0 else c2.add_paragraph()
-                q.paragraph_format.space_after = Pt(1 if i == 2 else 5)
-                q.add_run(n).font.size = Pt(12)
-        _anchos(t, [3.6, 0.6, 7.2], ajustar=False)
-        tblPr = t._tbl.tblPr; jc = OxmlElement("w:jc"); jc.set(qn("w:val"), "center"); tblPr.append(jc)
-        linea("JULIACA – PERÚ", 12, True, antes=95, despues=0)
-        linea(DATOS["anio"], 12, True)
+            p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after = Pt(30)
+            p.paragraph_format.space_before = Pt(10)
+            p.add_run().add_picture(str(logo), width=Cm(9))
+        linea(f"PROYECTO FINAL – {self.titulo.upper()}", 14, despues=2)
+        linea([("TÍTULO DEL TRABAJO: ", True), (DATOS["titulo_trabajo"], True)], 14, despues=10)
+        linea([("ASIGNATURA: ", True), (DATOS["curso"], False)], 12, despues=2)
+        linea([("DOCENTE: ", True), (DATOS["docente"], False)], 12, despues=2)
+        linea(f"CICLO: {DATOS['ciclo']}", 12, despues=2)
+        linea("INTEGRANTES:", 12, despues=2)
+        for i, n in enumerate(DATOS["integrantes"], 1):
+            linea([(f"{i}.  {n}", False)], 12, despues=0)
+        linea([("FECHA: ", True), (DATOS["fecha"], False)], 12, antes=12, despues=30)
+        linea("JULIACA – PERÚ", 12, despues=0)
+        linea(DATOS["anio"], 12)
         d.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
 
     def indice_lugar(self):
