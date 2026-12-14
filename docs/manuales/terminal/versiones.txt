@@ -1,0 +1,6 @@
+$ git --version
+git version 2.56.1
+$ docker --version
+Docker version 29.10.1, build c48360f
+$ docker compose version
+Docker Compose version v5.8.1

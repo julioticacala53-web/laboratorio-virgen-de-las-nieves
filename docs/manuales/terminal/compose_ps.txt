@@ -1,0 +1,16 @@
+$ docker compose ps --format "table {{.Name}}	{{.Status}}	{{.Ports}}"
+NAME                    STATUS                    PORTS
+mailpit                 Up 12 minutes (healthy)   1025/tcp, 1110/tcp, 127.0.0.1:8025->8025/tcp
+ms-analisis-service     Up 12 minutes             0.0.0.0:8082->8082/tcp, [::]:8082->8082/tcp
+ms-analisis-service-2   Up 12 minutes             0.0.0.0:8083->8083/tcp, [::]:8083->8083/tcp
+ms-auditoria-service    Up 12 minutes             0.0.0.0:8087->8087/tcp, [::]:8087->8087/tcp
+ms-cita-service         Up 12 minutes             0.0.0.0:8084->8084/tcp, [::]:8084->8084/tcp
+ms-config-server        Up 12 minutes (healthy)   0.0.0.0:7070->7070/tcp, [::]:7070->7070/tcp
+ms-eureka-server        Up 12 minutes (healthy)   0.0.0.0:8761->8761/tcp, [::]:8761->8761/tcp
+ms-gateway-server       Up 12 minutes (healthy)   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+ms-pago-service         Up 12 minutes             0.0.0.0:8085->8085/tcp, [::]:8085->8085/tcp
+ms-resultado-service    Up 12 minutes             0.0.0.0:8086->8086/tcp, [::]:8086->8086/tcp
+ms-usuario-service      Up 12 minutes             0.0.0.0:8081->8081/tcp, [::]:8081->8081/tcp
+mysql                   Up 12 minutes (healthy)   127.0.0.1:3306->3306/tcp, 33060/tcp
+postgres                Up 12 minutes (healthy)   127.0.0.1:5432->5432/tcp
+web                     Up 3 minutes (healthy)    0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 0.0.0.0:443->443/udp, [::]:443->443/udp, 2019/tcp

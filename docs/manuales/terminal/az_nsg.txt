@@ -1,0 +1,5 @@
+$ az network nsg rule list -g clinica_grupo --nsg-name labvirgen-vmNSG --query "[].{regla:name, prioridad:priority, puertos:destinationPortRange, origen:sourceAddressPrefix, accion:access}" -o table
+Regla      Prioridad    Puertos    Origen    Accion
+---------  -----------  ---------  --------  --------
+SSH-mi-IP  100          22         *         Allow
+Web        110          80,443     *         Allow

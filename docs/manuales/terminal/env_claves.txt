@@ -1,0 +1,5 @@
+$ cp .env.example .env
+$ openssl rand -base64 48      # para JWT_SECRET
+hh5vtvOv66VO6UtiLSWHSBxWwvhcozYFj2oYXB6duDsqeObOOl99UNXjby6M9LlI
+$ openssl rand -hex 24         # para CLAVE_INTERNA
+2b80fdf6807616d58c911b8fad21100c74bb0942d6bc5b75

@@ -1,0 +1,13 @@
+$ curl -sI https://labvirgen.northcentralus.cloudapp.azure.com | head -4
+HTTP/2 200 
+accept-ranges: bytes
+alt-svc: h3=":443"; ma=2592000
+cache-control: no-cache
+$ curl -sI http://labvirgen.northcentralus.cloudapp.azure.com | head -3
+HTTP/1.1 308 Permanent Redirect
+Connection: close
+Location: https://labvirgen.northcentralus.cloudapp.azure.com/
+$ echo | openssl s_client -connect labvirgen.northcentralus.cloudapp.azure.com:443 2>/dev/null | openssl x509 -noout -issuer -dates
+issuer=C=US, O=Let's Encrypt, CN=YE1
+notBefore=Dec 12 23:15:49 2026 GMT
+notAfter=Mar 12 23:15:48 2027 GMT

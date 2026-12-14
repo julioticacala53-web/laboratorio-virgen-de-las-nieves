@@ -1,0 +1,6 @@
+$ az version --query "\"azure-cli\""
+2.94.0
+$ az account show --query "{nombre:name, estado:state}" -o table
+Nombre              Estado
+------------------  --------
+Azure for Students  Enabled

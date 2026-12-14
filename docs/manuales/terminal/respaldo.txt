@@ -1,0 +1,5 @@
+$ bash scripts/respaldo.sh
+Respaldo creado: respaldos/microservicios-2026-12-14-1407.tar.gz (148K)
+-rw------- 1 julio julio 145K Dec 14 02:35 microservicios-2026-12-14-0235.tar.gz
+-rw------- 1 julio julio 146K Dec 14 03:42 microservicios-2026-12-14-0342.tar.gz
+-rw------- 1 julio julio 148K Dec 14 14:07 microservicios-2026-12-14-1407.tar.gz

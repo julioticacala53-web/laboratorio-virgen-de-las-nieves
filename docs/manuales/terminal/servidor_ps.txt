@@ -1,0 +1,20 @@
+$ ssh labvirgen
+julio@labvirgen-vm:~$ lsb_release -ds; docker --version
+Ubuntu 24.04.5 LTS
+Docker version 29.10.2, build 57d3ebd
+julio@labvirgen-vm:~$ cd ~/clinica && sudo docker compose ps --format "table {{.Name}}\t{{.Status}}"
+NAME                    STATUS
+mailpit                 Up 38 hours (healthy)
+ms-analisis-service     Up 10 hours
+ms-analisis-service-2   Up 10 hours
+ms-auditoria-service    Up 10 hours
+ms-cita-service         Up 10 hours
+ms-config-server        Up 38 hours (healthy)
+ms-eureka-server        Up 38 hours (healthy)
+ms-gateway-server       Up 38 hours (healthy)
+ms-pago-service         Up 10 hours
+ms-resultado-service    Up 10 hours
+ms-usuario-service      Up 10 hours
+mysql                   Up 38 hours (healthy)
+postgres                Up 38 hours (healthy)
+web                     Up 10 hours (healthy)

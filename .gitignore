@@ -14,3 +14,4 @@ respaldos-servidor/
 # Archivos de bloqueo de LibreOffice / Word
 .~lock.*#
 ~$*
+__pycache__/

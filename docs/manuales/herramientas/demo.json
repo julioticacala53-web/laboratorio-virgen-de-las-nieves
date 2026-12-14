@@ -1,0 +1,53 @@
+{
+  "citas": {
+    "publicada1": {
+      "id": 1,
+      "codigo": "VN-2612-0001"
+    },
+    "publicada2": {
+      "id": 2,
+      "codigo": "VN-2612-0002"
+    },
+    "validacion": {
+      "id": 3,
+      "codigo": "VN-2612-0003"
+    },
+    "analisis": {
+      "id": 4,
+      "codigo": "VN-2612-0004"
+    },
+    "recibida": {
+      "id": 5,
+      "codigo": "VN-2612-0005"
+    },
+    "hoy1": {
+      "id": 6,
+      "codigo": "VN-2612-0006"
+    },
+    "porconfirmar": {
+      "id": 7,
+      "codigo": "VN-2612-0007"
+    },
+    "transfer": {
+      "id": 8,
+      "codigo": "VN-2612-0008"
+    },
+    "domicilio": {
+      "id": 9,
+      "codigo": "VN-2612-0009"
+    },
+    "cancelar": {
+      "id": 10,
+      "codigo": "VN-2612-0010"
+    }
+  },
+  "pacientes": [
+    "maria.quispe@ejemplo.pe",
+    "juan.mamani@ejemplo.pe",
+    "lucia.choque@ejemplo.pe",
+    "pedro.huanca@ejemplo.pe",
+    "ana.pari@ejemplo.pe"
+  ],
+  "clave": "Demo#Lab2026",
+  "admin": "direccion@labvirgen.pe"
+}

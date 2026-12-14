@@ -1,0 +1,15 @@
+$ docker compose up -d --build
+ ✔ Container mailpit Started 
+ ✔ Container ms-analisis-service Started 
+ ✔ Container ms-analisis-service-2 Started 
+ ✔ Container ms-auditoria-service Started 
+ ✔ Container ms-cita-service Started 
+ ✔ Container ms-config-server Started 
+ ✔ Container ms-eureka-server Started 
+ ✔ Container ms-gateway-server Started 
+ ✔ Container ms-pago-service Started 
+ ✔ Container ms-resultado-service Started 
+ ✔ Container ms-usuario-service Started 
+ ✔ Container mysql Started 
+ ✔ Container postgres Started 
+ ✔ Container web Started 

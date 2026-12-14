@@ -1,6 +1,6 @@
 # Portal Web — Laboratorio Clínico Virgen de las Nieves (microservicios)
 
-Portal para reservar citas, pagar con Yape, seguir la muestra paso a paso y consultar resultados validados.
+Portal web y app móvil instalable para reservar citas, pagar con Yape, Plin o transferencia, seguir la muestra paso a paso y consultar resultados validados.
 Un solo ingreso (correo + contraseña) para **pacientes**, **médicos**, **personal** y **administrador**.
 
 Esta rama (`microservicios`) divide el sistema en **6 microservicios** con la arquitectura de las guías del curso:
@@ -16,6 +16,20 @@ la versión anterior (una sola aplicación). La guía completa está en `docs/Gu
 | Servidor web | Caddy 2 (HTTPS automático, cabeceras de seguridad, proxy `/api` al Gateway) |
 | Correo | Gmail (contraseña de aplicación) · Mailpit en local |
 | Despliegue | Docker Compose (14 contenedores) en una VM Linux de Azure |
+
+## Entregables: aplicativo y manuales
+
+| Entregable | Dónde |
+|---|---|
+| Aplicativo web (funcional, en la nube) | https://labvirgen.northcentralus.cloudapp.azure.com |
+| Aplicativo móvil | La misma dirección, instalable en Android, iPhone y PC (botón **Instalar app**; ver manual de instalación, cap. 4) |
+| Código fuente | Este repositorio, rama `microservicios` |
+| Manual de instalación | [`docs/manuales/Manual_de_Instalacion_LabVirgen.pdf`](docs/manuales/Manual_de_Instalacion_LabVirgen.pdf) (también en .docx) |
+| Manual de configuración | [`docs/manuales/Manual_de_Configuracion_LabVirgen.pdf`](docs/manuales/Manual_de_Configuracion_LabVirgen.pdf) (también en .docx) |
+| Manual de uso | [`docs/manuales/Manual_de_Uso_LabVirgen.pdf`](docs/manuales/Manual_de_Uso_LabVirgen.pdf) (también en .docx) |
+
+Los manuales se regeneran con `python3 docs/manuales/generar_manuales.py` (capturas reales en `docs/manuales/capturas/`,
+tomadas con `docs/manuales/herramientas/capturar.mjs` sobre una copia con datos de ejemplo).
 
 ## Estructura de carpetas
 

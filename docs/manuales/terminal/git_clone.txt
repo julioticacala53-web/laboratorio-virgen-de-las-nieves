@@ -1,0 +1,8 @@
+$ git clone --branch microservicios https://github.com/julioticacala53-web/laboratorio-virgen-de-las-nieves.git
+Clonando en 'laboratorio-virgen-de-las-nieves'...
+remote: Enumerating objects: 935, done.
+remote: Total 935 (delta 415), reused 840 (delta 320), pack-reused 0 (from 0)
+Recibiendo objetos: 100% (935/935), 4.94 MiB | 2.30 MiB/s, listo.
+Resolviendo deltas: 100% (415/415), listo.
+$ cd laboratorio-virgen-de-las-nieves && ls
+bd docker-compose.yml docs frontend infraestructura microservicios Project_Charter_Laboratorio_Clinico_Virgen_de_las_Nieves.docx prototipo README.md scripts

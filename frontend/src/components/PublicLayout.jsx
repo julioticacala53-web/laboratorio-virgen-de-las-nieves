@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { HOME, useAuth } from '../auth.jsx'
 import { Icon, Logo } from './Icon.jsx'
 import Chat from './Chat.jsx'
+import BotonInstalar from './InstalarApp.jsx'
 
 export default function PublicLayout() {
   const [open, setOpen] = useState(false)
@@ -37,8 +38,10 @@ export default function PublicLayout() {
           <NavLink to="/verificar">Verificar informe</NavLink>
           {!perfil && <NavLink to="/ingresar" className="only-m">Ingresar</NavLink>}
           {!perfil && <NavLink to="/registro" className="only-m">Crear cuenta</NavLink>}
+          <BotonInstalar className="only-m nav-inst" texto="Instalar la app en mi celular" />
         </nav>
         <div className="acts">
+          <BotonInstalar className="btn b-line inst-d" />
           {perfil
             ? <Link className="btn b-line" to={HOME[perfil.rol]}><Icon n="home" />Mi panel</Link>
             : <Link className="btn b-line" to="/ingresar">Ingresar</Link>}

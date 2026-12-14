@@ -1,0 +1,5 @@
+$ ssh labvirgen
+Welcome to Ubuntu 24.04.5 LTS (Linux 7.0.0-1020-azure x86_64)
+
+julio@labvirgen-vm:~$ cd clinica && ls
+Project_Charter_Laboratorio_Clinico_Virgen_de_las_Nieves.docx README.md bd docker-compose.yml frontend image.png infraestructura microservicios prototipo respaldos scripts 

@@ -1,0 +1,3 @@
+$ curl -s -u root:123456 http://localhost:7070/ms-cita-service/development | jq -r ".propertySources[].name"
+https://github.com/julioticacala53-web/ProyectoMS.git/clinica-config/ms-cita-service-development.yml
+https://github.com/julioticacala53-web/ProyectoMS.git/clinica-config/application-development.yml

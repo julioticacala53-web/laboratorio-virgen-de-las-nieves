@@ -1,0 +1,4 @@
+$ az vm show -d -g clinica_grupo -n labvirgen-vm --query "{maquina:name, estado:powerState, tamano:hardwareProfile.vmSize, ip:publicIps, dns:fqdns}" -o table
+Maquina       Estado      Tamano            Ip            Dns
+------------  ----------  ----------------  ------------  -------------------------------------------
+labvirgen-vm  VM running  Standard_B2as_v2  130.131.82.1  labvirgen.northcentralus.cloudapp.azure.com

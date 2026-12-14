@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { Icon } from './Icon.jsx'
 
 /** Diálogo accesible (cierra con Esc o clic fuera). */
@@ -16,12 +17,14 @@ export default function Modal({ titulo, onClose, children, ancho = 560 }) {
     document.body.style.overflow = 'hidden'
     return () => { document.removeEventListener('keydown', k); document.body.style.overflow = ''; prev?.focus?.() }
   }, [])
-  return (
+  // Se dibuja directo en <body>: así se ve encima de todo aunque se abra desde el menú del celular.
+  return createPortal(
     <div className="modal-bg" onMouseDown={(e) => e.target === e.currentTarget && cerrar.current()}>
       <div className="modal card" role="dialog" aria-modal="true" aria-label={titulo} style={{ maxWidth: ancho }} ref={ref}>
         <header><h3>{titulo}</h3><button className="mx" onClick={onClose} aria-label="Cerrar"><Icon n="x" /></button></header>
         <div className="modal-body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
