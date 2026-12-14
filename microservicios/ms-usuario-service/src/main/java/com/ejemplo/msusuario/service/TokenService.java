@@ -37,13 +37,14 @@ public class TokenService {
 
     /**
      * Crea un token nuevo. Devuelve el valor en claro (solo va en el correo).
-     * Los enlaces para restablecer o activar una contraseña anulan los anteriores; los de confirmar el correo no:
-     * si el paciente pidió varios, cualquiera de ellos sirve mientras no venza (antes, abrir uno viejo fallaba).
+     * Los enlaces para restablecer la contraseña anulan los anteriores. Los de confirmar el correo y los de
+     * invitación no: si se enviaron varios, cualquiera sirve mientras no venza (antes, abrir uno viejo fallaba).
+     * Al usar una invitación se anulan las demás (ver consumir).
      */
     @Transactional
     public String emitir(Usuario u, TokenCuenta.Tipo tipo) {
         LocalDateTime ahora = LocalDateTime.now();
-        if (tipo != TokenCuenta.Tipo.VERIFICAR) tokens.anularPendientes(u, tipo, ahora);
+        if (tipo == TokenCuenta.Tipo.RESTABLECER) tokens.anularPendientes(u, tipo, ahora);
         byte[] b = new byte[32];
         RANDOM.nextBytes(b);
         String valor = Base64.getUrlEncoder().withoutPadding().encodeToString(b);
@@ -69,7 +70,13 @@ public class TokenService {
         boolean tipoOk = false;
         for (TokenCuenta.Tipo x : tipos) tipoOk |= t.getTipo() == x;
         if (!tipoOk || t.getUsadoEn() != null || t.getExpiraEn().isBefore(LocalDateTime.now())) throw invalido();
-        t.setUsadoEn(LocalDateTime.now());
+        LocalDateTime ahora = LocalDateTime.now();
+        t.setUsadoEn(ahora);
+        // Ya creó su contraseña: ningún otro enlace pendiente para crearla o cambiarla debe seguir sirviendo.
+        if (t.getTipo() != TokenCuenta.Tipo.VERIFICAR) {
+            tokens.anularPendientes(t.getUsuario(), TokenCuenta.Tipo.INVITACION, ahora);
+            tokens.anularPendientes(t.getUsuario(), TokenCuenta.Tipo.RESTABLECER, ahora);
+        }
         return t.getUsuario();
     }
 

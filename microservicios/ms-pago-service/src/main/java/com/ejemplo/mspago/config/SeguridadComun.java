@@ -35,14 +35,14 @@ import java.util.function.Supplier;
 public class SeguridadComun {
 
     /** Configuración base; cada servicio agrega sus permisos por ruta en SecurityConfig. */
-    public static HttpSecurity base(HttpSecurity http, JwtDecoder decoder, String claveInterna) throws Exception {
+    public static HttpSecurity base(HttpSecurity http, JwtDecoder decoder, String claveInterna, SesionVigente sesiones) throws Exception {
         return http.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(c -> c.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(new SpaCsrfHandler())
                         .ignoringRequestMatchers("/interno/**"))
                 .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
                 .addFilterBefore(new InternoFilter(claveInterna), BasicAuthenticationFilter.class)
-                .addFilterBefore(new JwtCookieFilter(decoder), BasicAuthenticationFilter.class)
+                .addFilterBefore(new JwtCookieFilter(decoder, sesiones), BasicAuthenticationFilter.class)
                 .httpBasic(b -> b.disable())
                 .formLogin(f -> f.disable())
                 .logout(l -> l.disable())

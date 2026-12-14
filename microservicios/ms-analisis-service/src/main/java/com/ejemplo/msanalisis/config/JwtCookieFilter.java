@@ -29,6 +29,7 @@ public class JwtCookieFilter extends OncePerRequestFilter {
     static final String EMISOR = "laboratorio-vn";
 
     private final JwtDecoder decoder;
+    private final SesionVigente sesiones;
 
     @Override
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain) throws ServletException, IOException {
@@ -40,7 +41,9 @@ public class JwtCookieFilter extends OncePerRequestFilter {
             try {
                 Jwt jwt = decoder.decode(token);
                 List<String> roles = jwt.getClaimAsStringList("roles");
-                if (EMISOR.equals(jwt.getClaimAsString("iss")) && roles != null && !roles.isEmpty()) {
+                Object v = jwt.getClaim("v");
+                if (EMISOR.equals(jwt.getClaimAsString("iss")) && roles != null && !roles.isEmpty()
+                        && sesiones.vigente(Long.valueOf(jwt.getSubject()), v instanceof Number n ? n : null)) {
                     SesionUsuario u = new SesionUsuario(Long.valueOf(jwt.getSubject()), roles.get(0),
                             jwt.getClaimAsString("nombre"), jwt.getClaimAsString("email"));
                     var auth = new UsernamePasswordAuthenticationToken(u, null, List.of(new SimpleGrantedAuthority("ROLE_" + u.rol())));

@@ -10,6 +10,23 @@ const CARGOS = ['Tecnólogo médico', 'Técnico de laboratorio', 'Biólogo', 'Qu
 const CUENTA = { ACTIVA: ['Activa', 'ok'], INVITADA: ['Invitación enviada', 'wait'], POR_VERIFICAR: ['Sin verificar', 'wait'], BLOQUEADA: ['Bloqueada', 'bad'] }
 const ROL = { MEDICO: 'Médico', PERSONAL: 'Personal', ADMIN: 'Administrador', PACIENTE: 'Paciente' }
 
+/** Lista desplegable con opción «Otra…» que abre un campo para escribirla. */
+function Lista({ id, etiqueta, opciones, valor, onCambio, otra, media }) {
+  const [libre, setLibre] = useState(!!valor && !opciones.includes(valor))
+  return (
+    <div className={media ? '' : 'full'}>
+      <label className="lbl" htmlFor={id}>{etiqueta}</label>
+      <select className="in" id={id} required={!libre} value={libre ? '__otra' : valor}
+        onChange={(e) => { if (e.target.value === '__otra') { setLibre(true); onCambio('') } else { setLibre(false); onCambio(e.target.value) } }}>
+        <option value="" disabled>Selecciona…</option>
+        {opciones.map((o) => <option key={o} value={o}>{o}</option>)}
+        <option value="__otra">{otra}…</option>
+      </select>
+      {libre && <input className="in" style={{ marginTop: 8 }} aria-label={otra} value={valor} onChange={(e) => onCambio(e.target.value)} required maxLength={80} placeholder={`Escribe ${otra.toLowerCase()}`} autoFocus />}
+    </div>
+  )
+}
+
 /** Registro de médicos y personal. El sistema envía una invitación: el admin nunca conoce sus contraseñas. */
 export default function Usuarios() {
   const toast = useToast()
@@ -82,17 +99,16 @@ export default function Usuarios() {
           {error && <div className="err full" style={{ display: 'block' }} role="alert">{error}</div>}
           <div><label className="lbl" htmlFor="uN">Nombres</label><input className="in" id="uN" value={form.nombres} onChange={set('nombres')} required maxLength={80} /></div>
           <div><label className="lbl" htmlFor="uA">Apellidos</label><input className="in" id="uA" value={form.apellidos} onChange={set('apellidos')} required maxLength={80} /></div>
-          <div><label className="lbl" htmlFor="uD">DNI</label><input className="in" id="uD" inputMode="numeric" value={form.dni} onChange={num('dni', 8)} required pattern="[0-9]{8}" title="8 dígitos" /></div>
+          <div><label className="lbl" htmlFor="uD">DNI</label><input className="in" id="uD" inputMode="numeric" value={form.dni} onChange={num('dni', 8)} required pattern="[0-9]{8}" title="8 dígitos" placeholder="8 dígitos" data-aviso="El DNI solo lleva números (8 dígitos)" /></div>
           <div><span className="lbl">Sexo</span><div className="seg">{[['F', 'Femenino'], ['M', 'Masculino']].map(([v, t]) => <label key={v} className={form.sexo === v ? 'on' : ''}><input type="radio" name="usx" value={v} checked={form.sexo === v} onChange={set('sexo')} required />{t}</label>)}</div></div>
           <div><label className="lbl" htmlFor="uE">Correo (será su usuario)</label><input className="in" id="uE" type="email" value={form.email} onChange={set('email')} required maxLength={120} /></div>
-          <div><label className="lbl" htmlFor="uC">Celular</label><input className="in" id="uC" inputMode="tel" value={form.celular} onChange={num('celular', 9)} pattern="9[0-9]{8}" title="9 dígitos" /></div>
+          <div><label className="lbl" htmlFor="uC">Celular</label><input className="in" id="uC" inputMode="tel" value={form.celular} onChange={num('celular', 9)} pattern="9[0-9]{8}" title="9 dígitos que empiezan con 9" placeholder="9XXXXXXXX" data-aviso="El celular solo lleva números (9 dígitos)" /></div>
           {form.rol === 'MEDICO' ? <>
-            <div><label className="lbl" htmlFor="uCmp">N° de colegiatura CMP</label><input className="in" id="uCmp" inputMode="numeric" value={form.cmp} onChange={num('cmp', 6)} required pattern="[0-9]{4,6}" title="De 4 a 6 dígitos" /><small className="muted xs">Colegio Médico del Perú</small></div>
-            <div><label className="lbl" htmlFor="uRne">N° RNE <span className="muted">(si es especialista)</span></label><input className="in" id="uRne" inputMode="numeric" value={form.rne} onChange={num('rne', 6)} pattern="[0-9]{3,6}" /><small className="muted xs">Registro Nacional de Especialista</small></div>
-            <div className="full"><label className="lbl" htmlFor="uEsp">Especialidad</label><input className="in" id="uEsp" list="esps" value={form.especialidad} onChange={set('especialidad')} required maxLength={80} />
-              <datalist id="esps">{ESPECIALIDADES.map((e) => <option key={e} value={e} />)}</datalist></div>
+            <div><label className="lbl" htmlFor="uCmp">N° de colegiatura CMP</label><input className="in" id="uCmp" inputMode="numeric" value={form.cmp} onChange={num('cmp', 6)} required pattern="[0-9]{4,6}" title="De 4 a 6 dígitos" placeholder="Ej. 045218" data-aviso="Escribe solo el número del CMP, sin letras" /><small className="muted xs">Colegio Médico del Perú</small></div>
+            <div><label className="lbl" htmlFor="uRne">N° RNE <span className="muted">(si es especialista)</span></label><input className="in" id="uRne" inputMode="numeric" value={form.rne} onChange={num('rne', 6)} pattern="[0-9]{3,6}" title="De 3 a 6 dígitos" placeholder="Ej. 23145" data-aviso="Escribe solo el número del RNE, sin letras" /><small className="muted xs">Registro Nacional de Especialista</small></div>
+            <Lista id="uEsp" etiqueta="Especialidad" opciones={ESPECIALIDADES} valor={form.especialidad} onCambio={(v) => setForm({ ...form, especialidad: v })} otra="Otra especialidad" />
           </> : <>
-            <div><label className="lbl" htmlFor="uCg">Cargo</label><input className="in" id="uCg" list="cargos" value={form.cargo} onChange={set('cargo')} required maxLength={80} /><datalist id="cargos">{CARGOS.map((e) => <option key={e} value={e} />)}</datalist></div>
+            <Lista id="uCg" etiqueta="Cargo" opciones={CARGOS} valor={form.cargo} onCambio={(v) => setForm({ ...form, cargo: v })} otra="Otro cargo" media />
             <div><label className="lbl" htmlFor="uCol">Colegiatura <span className="muted">(opcional)</span></label><input className="in" id="uCol" value={form.colegiatura} onChange={set('colegiatura')} maxLength={12} placeholder="CTMP 12345" pattern="[A-Za-z]{2,5} ?[0-9]{3,7}" title="Siglas y número, ej. CTMP 12345" /></div>
             <div className="full"><label className="check"><input type="checkbox" checked={form.rol === 'ADMIN'} onChange={(e) => setForm({ ...form, rol: e.target.checked ? 'ADMIN' : 'PERSONAL' })} /><span>Darle permisos de <b>administrador</b> (gestiona usuarios, catálogo y auditoría)</span></label></div>
           </>}

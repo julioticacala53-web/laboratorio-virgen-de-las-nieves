@@ -49,7 +49,7 @@ function TituloLetras({ lineas }) {
 const QR = [1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1]
 
 const PASOS = [
-  ['Reserva y paga', 'Elige tus análisis, la hora y si vienes a la sede o vamos a tu casa. Paga con Yape o en caja. La reserva queda confirmada al instante.'],
+  ['Reserva y paga', 'Elige tus análisis, la hora y si vienes a la sede o vamos a tu casa. Paga con Yape, Plin, transferencia o en caja. La reserva queda confirmada al instante.'],
   ['Tomamos tu muestra', 'Un pinchazo rápido, en una sala tranquila. Tu tubo recibe un código único desde ese momento.'],
   ['Sigue cada etapa', 'Recibida, en análisis, en validación. Cada cambio queda registrado con fecha y responsable.'],
   ['Dos firmas y listo', 'Otro profesional revisa y valida. Te llega un correo y descargas tu informe en PDF con QR verificable.'],
@@ -99,7 +99,7 @@ export default function Inicio() {
       <div className="m-trust" id="sede">
         <div><span className="mono-l">Horario</span><strong>Lun–Vie 07–19 · Sáb 07–13</strong><span className="d">Toma de muestras 07–11</span></div>
         <div><span className="mono-l">Dirección</span><strong>Av. Circunvalación 245</strong><span className="d">Primer piso · atención preferente</span></div>
-        <div><span className="mono-l">Contacto</span><strong><a href="tel:+5151321450" style={{ textDecoration: 'none' }}>(051) 32 1450</a> · 951 204 880</strong><span className="d">Paga con Yape o en caja</span></div>
+        <div><span className="mono-l">Contacto</span><strong><a href="tel:+5151321450" style={{ textDecoration: 'none' }}>(051) 32 1450</a> · 951 204 880</strong><span className="d">Paga con Yape, Plin, transferencia o en caja</span></div>
       </div>
 
       <div className="m-tl">

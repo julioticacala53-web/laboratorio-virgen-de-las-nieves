@@ -13,8 +13,8 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http, JwtDecoder decoder, @Value("${app.interno.clave}") String clave) throws Exception {
-        SeguridadComun.base(http, decoder, clave).authorizeHttpRequests(a -> a
+    SecurityFilterChain filterChain(HttpSecurity http, JwtDecoder decoder, @Value("${app.interno.clave}") String clave, SesionVigente sesiones) throws Exception {
+        SeguridadComun.base(http, decoder, clave, sesiones).authorizeHttpRequests(a -> a
                 .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
                 .requestMatchers("/doc/**", "/v3/api-docs/**", "/interno/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")

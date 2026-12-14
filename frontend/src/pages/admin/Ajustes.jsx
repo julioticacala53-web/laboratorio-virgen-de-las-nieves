@@ -74,7 +74,7 @@ function Cuenta({ datos, onCambio }) {
         {error && <div className="err" style={{ display: 'block', gridColumn: '1/-1' }} role="alert">{error}</div>}
         <div><label className="lbl" htmlFor="tB">Banco</label><select className="in" id="tB" value={f.banco} onChange={set('banco')}>{BANCOS.filter((b) => b !== 'Otro').map((b) => <option key={b}>{b}</option>)}</select></div>
         <div><label className="lbl" htmlFor="tT">Titular de la cuenta</label><input className="in" id="tT" value={f.titular} onChange={set('titular')} required maxLength={80} placeholder="Nombre o razón social" /></div>
-        <div><label className="lbl" htmlFor="tC">Número de cuenta</label><input className="in" id="tC" inputMode="numeric" value={f.cuenta} onChange={(e) => setF({ ...f, cuenta: e.target.value.replace(/[^0-9-]/g, '').slice(0, 24) })} required placeholder="Ej. 191-12345678-0-12" /></div>
+        <div><label className="lbl" htmlFor="tC">Número de cuenta</label><input className="in" id="tC" inputMode="numeric" data-solo="0-9-" data-aviso="Solo números y guiones" value={f.cuenta} onChange={(e) => setF({ ...f, cuenta: e.target.value.replace(/[^0-9-]/g, '').slice(0, 24) })} required placeholder="Ej. 191-12345678-0-12" /></div>
         <div><label className="lbl" htmlFor="tI">CCI (20 dígitos)</label><input className="in" id="tI" inputMode="numeric" value={f.cci} onChange={(e) => setF({ ...f, cci: e.target.value.replace(/\D/g, '').slice(0, 20) })} required pattern="[0-9]{20}" title="20 dígitos" placeholder="00219100123456780120" /></div>
         <div style={{ gridColumn: '1/-1' }}><button className="btn b-blue">Guardar</button></div>
       </form>

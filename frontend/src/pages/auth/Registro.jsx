@@ -47,7 +47,7 @@ export default function Registro() {
 
   return (
     <div className="login reg">
-      <LadoFoto titulo="Tu historial, en un solo lugar." texto="Reserva citas, paga con Yape y recibe tus resultados validados en tu correo." />
+      <LadoFoto titulo="Tu historial, en un solo lugar." texto="Reserva citas, paga en línea (Yape, Plin o transferencia) y recibe tus resultados validados en tu correo." />
       <div className="form"><form onSubmit={enviar} className={error ? 'shake' : ''} key={error}>
         <div><h1>Crear cuenta</h1><p className="muted" style={{ marginTop: 6 }}>¿Ya tienes cuenta? <Link to="/ingresar" className="lnk">Ingresa aquí</Link></p></div>
         {error && <div className="err" style={{ display: 'block' }} role="alert">{error}</div>}

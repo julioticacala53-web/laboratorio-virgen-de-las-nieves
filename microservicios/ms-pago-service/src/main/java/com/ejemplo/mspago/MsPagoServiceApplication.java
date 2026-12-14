@@ -9,7 +9,7 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 @SpringBootApplication
 @EnableFeignClients
 @OpenAPIDefinition(info = @Info(title = "API Pago", version = "1.0",
-        description = "Microservicio de pagos con Yape y datos de cobro del laboratorio"))
+        description = "Microservicio de pagos (Yape, Plin, transferencia y sede) y datos de cobro del laboratorio"))
 public class MsPagoServiceApplication {
 
     public static void main(String[] args) {

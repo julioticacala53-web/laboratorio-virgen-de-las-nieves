@@ -113,7 +113,7 @@ public class ChatController {
                     List.of(new Enlace("Ingresar", "/ingresar")));
         if (contiene(t, "reserv", "cita", "agendar", "separar", "turno"))
             return new Respuesta("Crea tu cuenta con tu correo, elige tus análisis, el lugar (sede o domicilio), la fecha y la hora. Te llega un correo con tu código de cita.",
-                    List.of("¿Cómo pago con Yape?"), List.of(new Enlace("Reservar cita", "/cita"), new Enlace("Crear cuenta", "/registro")));
+                    List.of("¿Cómo puedo pagar?"), List.of(new Enlace("Reservar cita", "/cita"), new Enlace("Crear cuenta", "/registro")));
         if (contiene(t, "cuenta", "registr", "contrasena", "clave", "olvide", "correo"))
             return new Respuesta("Te registras con tu correo y una contraseña que solo tú conoces. Si la olvidaste, usa «¿Olvidaste tu contraseña?» y te enviamos un enlace a tu correo; nadie del laboratorio puede verla.",
                     List.of("¿Cómo reservo una cita?"), List.of(new Enlace("Crear cuenta", "/registro"), new Enlace("Recuperar contraseña", "/recuperar")));

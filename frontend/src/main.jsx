@@ -10,6 +10,9 @@ import App from './App.jsx'
 import { AuthProvider } from './auth.jsx'
 import { ToastProvider } from './components/Toast.jsx'
 import './styles.css'
+import { activarAvisoNumeros } from './avisoNumeros.js'
+
+activarAvisoNumeros()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

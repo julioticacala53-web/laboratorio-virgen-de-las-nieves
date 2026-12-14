@@ -994,3 +994,8 @@ footer h4{color:#2B3035}footer a:hover{color:#2B3035}
 .pasos b{white-space:nowrap}
 .day.on small{color:rgba(255,255,255,.78)!important}
 .aj-f>.btn{align-self:flex-start;min-width:170px}
+
+/* Aviso bajo los campos que solo aceptan números */
+.aviso-num{position:fixed;z-index:2000;background:#2B3035;color:#fff;font:500 12.5px var(--sans);padding:6px 10px;border-radius:8px;box-shadow:0 8px 20px -10px rgba(0,0,0,.4);opacity:0;transform:translateY(-4px);transition:opacity .15s,transform .15s;pointer-events:none}
+.aviso-num::before{content:"";position:absolute;top:-4px;left:14px;width:8px;height:8px;background:inherit;transform:rotate(45deg)}
+.aviso-num.ver{opacity:1;transform:none}

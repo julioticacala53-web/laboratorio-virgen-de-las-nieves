@@ -1,5 +1,7 @@
 package com.ejemplo.mspago.comun;
 
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import feign.FeignException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -24,6 +26,8 @@ import java.util.stream.Collectors;
  * Nunca se devuelven trazas, nombres de tablas ni detalles internos.
  */
 @Slf4j
+// Prioridad máxima: si no, el manejador de ProblemDetail de Spring Boot responde antes con mensajes genéricos en inglés.
+@Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice
 public class ErroresHandler {
 
@@ -76,6 +80,14 @@ public class ErroresHandler {
 
     @ExceptionHandler(Exception.class)
     ProblemDetail inesperado(Exception ex) {
+        // Errores propios de Spring MVC (formato no admitido, ruta inexistente…): se respeta su código 4xx.
+        if (ex instanceof org.springframework.web.ErrorResponse er && er.getStatusCode().is4xxClientError())
+            return ProblemDetail.forStatusAndDetail(er.getStatusCode(), switch (er.getStatusCode().value()) {
+                case 404 -> "No encontrado";
+                case 405 -> "Operación no permitida";
+                case 406, 415 -> "Formato de datos no admitido";
+                default -> "Los datos enviados no son válidos";
+            });
         Throwable c = ex.getCause();
         if (c instanceof ResponseStatusException r) return estado(r);
         if (c instanceof FeignException f) return feign(f);
