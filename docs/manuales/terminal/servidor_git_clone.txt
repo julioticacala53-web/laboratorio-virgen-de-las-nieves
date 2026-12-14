@@ -1,0 +1,12 @@
+$ git clone --branch microservicios https://github.com/julioticacala53-web/laboratorio-virgen-de-las-nieves.git clinica
+Cloning into 'clinica'...
+remote: Enumerating objects: 1135, done.
+remote: Counting objects: 100% (52/52), done.
+remote: Compressing objects: 100% (32/32), done.
+remote: Total 1135 (delta 17), reused 35 (delta 12), pack-reused 1083 (from 1)
+Receiving objects: 100% (1135/1135), 41.34 MiB | 46.93 MiB/s, done.
+Resolving deltas: 100% (493/493), done.
+$ cd clinica && git log -1 --oneline
+b6be1ec Manuales: asignatura y docente en la carátula
+$ ls
+Project_Charter_Laboratorio_Clinico_Virgen_de_las_Nieves.docx README.md bd docker-compose.yml docs frontend infraestructura microservicios prototipo scripts

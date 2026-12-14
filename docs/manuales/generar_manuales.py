@@ -721,11 +721,19 @@ def manual_instalacion(m):
     m.paso("Conéctate con `ssh labvirgen`:")
     m.terminal("ssh_entrar", "Conexión al servidor con la llave SSH", ventana="julio@labvirgen-vm: ~", recorte=118)
 
+    m.h2("Descargar el proyecto en el servidor con Git")
+    m.p("Ubuntu 24.04 ya trae **Git** instalado. Dentro del servidor, el código se descarga directamente desde el repositorio "
+        "público de GitHub, igual que en la instalación local:")
+    m.paso("Comprueba la versión de Git con `git --version` (debe ser 2.x).")
+    m.paso("Clona la rama `microservicios` en la carpeta `clinica`:")
+    m.codigo(f"cd ~\ngit clone --branch {RAMA} {GIT}.git clinica\ncd clinica")
+    m.terminal("servidor_git_clone", "Descarga del proyecto en el servidor de Azure con git clone", ventana="julio@labvirgen-vm: ~", recorte=118)
+    m.nota("El .env no viene en Git", "El repositorio no contiene contraseñas: el archivo `.env` está en `.gitignore`. "
+           "Por eso, después de clonar, se crea a mano en el servidor (sección siguiente).")
+
     m.h2("Preparar el servidor")
-    m.paso("Copia el proyecto al servidor (desde tu computadora):")
-    m.codigo("rsync -az --exclude '.git/' --exclude 'target/' --exclude 'node_modules/' --exclude '.env' ./ labvirgen:clinica/")
-    m.paso("En el servidor, ejecuta el script que instala Docker, crea memoria swap y activa las actualizaciones de seguridad:")
-    m.codigo("ssh labvirgen\ncd clinica\nbash scripts/instalar-vm.sh")
+    m.paso("Ejecuta el script que instala Docker, crea memoria swap y activa las actualizaciones de seguridad:")
+    m.codigo("bash scripts/instalar-vm.sh")
     m.paso("Sal y vuelve a entrar por SSH para que el usuario pueda usar Docker.")
 
     m.h2("Configurar el .env del servidor")
@@ -751,10 +759,16 @@ def manual_instalacion(m):
     m.p("Con esto el aplicativo queda publicado en internet, como se muestra en el capítulo 3.")
 
     m.h2("Actualizar el servidor con una nueva versión")
-    m.p("Cuando se cambia el código, se publica desde la computadora del desarrollador con un solo comando:")
-    m.codigo("bash scripts/actualizar.sh")
-    m.p("El script: (1) saca un respaldo de las 6 bases de datos en el servidor, (2) copia el código por SSH sin el `.env` ni los "
-        "respaldos y (3) reconstruye solo los contenedores que cambiaron. Los datos de los pacientes no se pierden.")
+    m.p("Las nuevas versiones también llegan al servidor con Git. El flujo es: se guarda el cambio en la computadora, se sube "
+        "a GitHub y el servidor lo descarga con `git pull`.")
+    m.paso("En tu computadora, guarda y sube el cambio:")
+    m.codigo(f"git add .\ngit commit -m \"Descripción del cambio\"\ngit push origin {RAMA}")
+    m.paso("En el servidor, descarga la nueva versión y reconstruye los contenedores que cambiaron:")
+    m.codigo(f"ssh labvirgen\ncd ~/clinica\nbash scripts/respaldo.sh\ngit pull origin {RAMA}\nsudo docker compose up -d --build")
+    m.terminal("servidor_git_pull", "El servidor actualizado con git pull desde GitHub", ventana="julio@labvirgen-vm: ~/clinica")
+    m.p("Los mismos pasos se pueden hacer desde la computadora con un solo comando, `bash scripts/actualizar.sh`: comprueba que "
+        "el cambio ya está en GitHub, saca un respaldo de las 6 bases de datos, hace `git pull` en el servidor y reconstruye. "
+        "Los datos de los pacientes no se pierden porque viven en volúmenes de Docker, no en la carpeta del código.")
 
     m.h2("Respaldos de las bases de datos")
     m.paso("En el servidor, ejecuta el respaldo. Guarda las 6 bases (4 de PostgreSQL y 2 de MySQL) en un solo archivo comprimido:")

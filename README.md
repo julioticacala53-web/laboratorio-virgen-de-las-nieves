@@ -153,15 +153,19 @@ La sesión viaja en una cookie HttpOnly; las peticiones que modifican datos env�
 ## Despliegue en Azure
 
 1. **Crear la VM**: Ubuntu Server 24.04, **8 GB de RAM** (`Standard_B2as_v2`), clave SSH, puertos 80/443 abiertos
-   y 22 solo desde tu IP, IP pública con *DNS name label*.
-2. **Preparar la VM** (una vez): copiar el proyecto y ejecutar `bash scripts/instalar-vm.sh`.
+   y 22 (solo con llave SSH), IP pública con *DNS name label*.
+2. **Descargar el proyecto con Git** dentro de la VM y prepararla (una vez):
+   ```bash
+   git clone --branch microservicios https://github.com/julioticacala53-web/laboratorio-virgen-de-las-nieves.git clinica
+   cd clinica && bash scripts/instalar-vm.sh
+   ```
 3. **Configurar** `~/clinica/.env` en el servidor: `SITE_ADDRESS` y `APP_URL` con el DNS, `DB_PASSWORD`,
    `JWT_SECRET`, `CLAVE_INTERNA`, `ADMIN_EMAIL` y el correo (`bash scripts/configurar-correo.sh tu@gmail.com` desde tu PC).
 4. `sudo docker compose up -d --build` y abrir `https://TU_DNS` (el certificado HTTPS se obtiene solo).
 
 | Tarea | Comando |
 |---|---|
-| Actualizar el servidor con la versión de tu PC | `bash scripts/actualizar.sh` (desde tu PC) |
+| Actualizar el servidor (después de `git push`) | `bash scripts/actualizar.sh` desde tu PC, o en el servidor: `git pull && sudo docker compose up -d --build` |
 | Respaldo de las 6 bases | `bash scripts/respaldo.sh` (en el servidor) → `respaldos/microservicios-*.tar.gz` |
 | Cambiar la cuenta de Gmail | `bash scripts/configurar-correo.sh tu@gmail.com` (desde tu PC) |
 | Ver Eureka o Swagger del servidor | `ssh -L 8761:localhost:8761 -L 8082:localhost:8082 labvirgen` y abrir http://localhost:8761 |
@@ -170,8 +174,9 @@ La sesión viaja en una cookie HttpOnly; las peticiones que modifican datos env�
 
 - **Portal:** https://labvirgen.northcentralus.cloudapp.azure.com (certificado Let's Encrypt, se renueva solo)
 - **VM:** `labvirgen-vm` · Ubuntu 24.04 · Standard_B2as_v2 (2 vCPU, 8 GB) · región northcentralus · grupo `clinica_grupo`
-- **Acceso:** `ssh labvirgen` (llave `~/.ssh/labvirgen_deploy`, usuario `julio`, sin contraseña). SSH solo desde la IP
-  autorizada en la regla `SSH-mi-IP` del firewall de Azure; desde otra red hay que agregar la IP nueva.
+- **Acceso:** `ssh labvirgen` (llave `~/.ssh/labvirgen_deploy`, usuario `julio`, sin contraseña). El puerto 22 acepta
+  cualquier red, pero solo se entra con la llave (contraseñas y root desactivados).
+- **Código en el servidor:** `~/clinica` es un clon de GitHub (rama `microservicios`); se actualiza con `git pull`.
 - **Puertos abiertos a internet:** 80 (redirige a HTTPS) y 443. Config, Eureka, Gateway, servicios y bases están cerrados.
 
 Ahorrar crédito:

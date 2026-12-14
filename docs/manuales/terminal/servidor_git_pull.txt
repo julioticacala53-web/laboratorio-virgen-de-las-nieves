@@ -1,0 +1,8 @@
+$ cd ~/clinica && git pull origin microservicios
+From https://github.com/julioticacala53-web/laboratorio-virgen-de-las-nieves
+ * branch            microservicios -> FETCH_HEAD
+Already up to date.
+$ git status
+On branch microservicios
+Your branch is up to date with 'origin/microservicios'.
+
