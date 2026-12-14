@@ -29,9 +29,12 @@ export default function Cuenta() {
   const cerrarOtras = async () => { try { const r = await api('/cuenta/cerrar-sesiones', { method: 'POST' }); toast(r.mensaje) } catch (e) { toast(e.message) } }
   const descargar = async () => {
     try {
-      const d = await api('/cuenta/mis-datos')
-      const url = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }))
-      const a = document.createElement('a'); a.href = url; a.download = `mis-datos-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url)
+      // PDF legible (antes era un JSON técnico que nadie entendía)
+      const r = await fetch('/api/cuenta/mis-datos/pdf', { credentials: 'same-origin' })
+      if (!r.ok) throw new Error('No se pudo generar el documento. Inténtalo de nuevo.')
+      const url = URL.createObjectURL(await r.blob())
+      const a = document.createElement('a'); a.href = url; a.download = `mis-datos-${new Date().toISOString().slice(0, 10)}.pdf`; a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (e) { toast(e.message) }
   }
 
@@ -71,7 +74,7 @@ export default function Cuenta() {
             {act?.map((a, i) => <li key={i} className={a.accion.includes('FALLIDO') || a.accion.includes('BLOQUEAD') ? 'bad' : ''}><b>{ACC[a.accion] || a.accion}</b><small>{fechaHora(a.fecha)} · IP {a.ip}</small></li>)}</ul></div>
         <div className="card pad">
           <h3 style={{ marginBottom: 8 }}>Tus datos personales</h3>
-          <p className="sm muted">Según la Ley N° 29733 puedes acceder a toda la información que guardamos de ti.</p>
+          <p className="sm muted">Según la Ley N° 29733 puedes acceder a toda la información que guardamos de ti. Se descarga en un PDF fácil de leer.</p>
           <button className="btn b-line" style={{ marginTop: 14 }} onClick={descargar}><Icon n="dl" />Descargar mis datos</button>
           <p className="note">Si notas una actividad que no reconoces, cambia tu contraseña y llámanos al (051) 32 1450.</p>
         </div>

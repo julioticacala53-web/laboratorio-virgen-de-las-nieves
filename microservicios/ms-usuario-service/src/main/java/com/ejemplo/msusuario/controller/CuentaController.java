@@ -2,6 +2,7 @@ package com.ejemplo.msusuario.controller;
 
 import com.ejemplo.msusuario.comun.Auditar;
 import com.ejemplo.msusuario.comun.CorreoService;
+import com.ejemplo.msusuario.service.MisDatosPdf;
 import com.ejemplo.msusuario.service.PoliticaClave;
 import com.ejemplo.msusuario.entity.Rol;
 import com.ejemplo.msusuario.service.SesionService;
@@ -19,7 +20,12 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -43,6 +49,7 @@ public class CuentaController {
     private final AuditoriaFeign auditoriaFeign;
     private final CorreoService correo;
     private final CitaFeign citaFeign;
+    private final MisDatosPdf misDatosPdf;
 
     public record Datos(@Pattern(regexp = "^9[0-9]{8}$", message = "El celular debe tener 9 dígitos y empezar con 9") String celular) {}
     public record CambioClave(@NotBlank String actual, @NotBlank String nueva) {}
@@ -100,5 +107,19 @@ public class CuentaController {
         List<Map<String, Object>> lista = u.getRol() == Rol.PACIENTE ? citaFeign.delPaciente(u.getId()) : List.of();
         return Map.of("exportadoEn", LocalDateTime.now(), "perfil", Perfil.of(u), "citas", lista,
                 "nota", "Los resultados validados se conservan según la NTS N° 139-MINSA/2018/DGAIN aunque dejes de usar el portal.");
+    }
+
+    /** La misma información en un PDF legible (lo que descarga el botón «Descargar mis datos»). */
+    @GetMapping("/mis-datos/pdf")
+    public ResponseEntity<byte[]> misDatosPdf() {
+        Usuario u = actual.get();
+        List<Map<String, Object>> citas = u.getRol() == Rol.PACIENTE ? citaFeign.delPaciente(u.getId()) : List.of();
+        List<Actividad> act = auditoriaFeign.actividad(u.getId(), u.getEmail());
+        byte[] pdf = misDatosPdf.generar(u, citas == null ? List.of() : citas, act);
+        auditoria.registrar(u, "DATOS_EXPORTADOS", "PDF");
+        String nombre = "mis-datos-" + java.time.LocalDate.now() + ".pdf";
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).cacheControl(CacheControl.noStore())
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(nombre).build().toString())
+                .body(pdf);
     }
 }
