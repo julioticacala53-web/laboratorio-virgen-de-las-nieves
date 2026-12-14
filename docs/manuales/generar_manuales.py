@@ -36,9 +36,11 @@ DATOS = {
     "escuela": "Escuela Profesional de Ingeniería de Software y Sistemas",
     "curso": "[Nombre del curso]",
     "docente": "[Nombre del docente]",
-    "integrantes": ["[Integrante 1]", "[Integrante 2]", "[Integrante 3]"],
-    "ciclo": "VI ciclo",
-    "lugar_fecha": "Juliaca, diciembre de 2026",
+    # Ordenados alfabéticamente por apellido paterno
+    "integrantes": sorted(["Ticacala Mamani, Julio Smith", "Ttito Aroquipa, Yoni Boris",
+                           "Iquise Vargas, Alex Sandro", "Chipana Masco, Jhon Alex"]),
+    "ciclo": "VI",
+    "anio": "2026",
 }
 WEB = "https://labvirgen.northcentralus.cloudapp.azure.com"
 GIT = "https://github.com/julioticacala53-web/laboratorio-virgen-de-las-nieves"
@@ -144,9 +146,15 @@ def _no_partir(fila):
     e = OxmlElement("w:cantSplit"); e.set(qn("w:val"), "true"); trPr.append(e)
 
 
-def _anchos(tabla, anchos):
+def _anchos(tabla, anchos, ajustar=True):
     """Fija el ancho de cada columna (Word y LibreOffice respetan tblGrid + diseño fijo)."""
-    total = sum(anchos); anchos = [a * 17 / total for a in anchos]
+    if ajustar:
+        total = sum(anchos); anchos = [a * 17 / total for a in anchos]
+    else:
+        w = OxmlElement("w:tblW"); w.set(qn("w:w"), str(int(sum(anchos) * 567))); w.set(qn("w:type"), "dxa")
+        for e in tabla._tbl.tblPr.findall(qn("w:tblW")):
+            tabla._tbl.tblPr.remove(e)
+        tabla._tbl.tblPr.append(w)
     tblPr = tabla._tbl.tblPr
     lay = OxmlElement("w:tblLayout"); lay.set(qn("w:type"), "fixed"); tblPr.append(lay)
     grid = tabla._tbl.tblGrid
@@ -241,6 +249,12 @@ class Manual:
         self.n1 += 1; self.n2 = 0; self.n3 = 0
         t = f"{self.n1}. {texto.upper()}"
         self.doc.add_heading(t, level=1); self.toc.append((1, t))
+        if self.n1 == 1:
+            self.tabla("Enlaces del proyecto", ["Recurso", "Dirección"], [
+                ("Aplicativo web y móvil (en la nube)", WEB),
+                ("Código fuente (GitHub)", f"{GIT} — rama `{RAMA}`"),
+                ("Versión del documento", VERSION),
+            ], [5, 12], tam=10)
 
     def h2(self, texto):
         self.n2 += 1; self.n3 = 0; self.npaso = 0
@@ -355,33 +369,54 @@ class Manual:
 
     # ---------------------------------------------------------- portada e índice
     def portada(self):
+        """Carátula al estilo de los trabajos de la UNAJ: logo, universidad, escuela, título, curso, docente e integrantes."""
         d = self.doc
-        def linea(texto, tam, negrita=False, cursiva=False, antes=0, despues=4):
+        AZUL = RGBColor(0x0B, 0x2F, 0x8A)
+        def linea(texto, tam, negrita=False, cursiva=False, antes=0, despues=4, color=None):
             p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.space_before = Pt(antes); p.paragraph_format.space_after = Pt(despues)
+            p.paragraph_format.line_spacing = 1.1
             r = p.add_run(texto); r.font.size = Pt(tam); r.bold = negrita; r.italic = cursiva
+            if color: r.font.color.rgb = color
             return p
-        linea(DATOS["universidad"].upper(), 14, True)
-        linea(DATOS["escuela"], 12, despues=14)
-        logo = R.parent.parent / "frontend" / "public" / "icon-512.png"
+        logo = R / "recursos" / "logo_unaj.png"
         if logo.exists():
-            p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            p.add_run().add_picture(str(logo), width=Cm(3.2))
-        linea("LabVirgen", 22, True, antes=10)
-        linea("Laboratorio Clínico Virgen de las Nieves", 14)
-        linea("Aplicativo web y móvil con arquitectura de microservicios", 12, cursiva=True, despues=16)
-        linea(self.titulo.upper(), 18, True, antes=6)
-        linea(self.descripcion, 12, cursiva=True, despues=18)
-        linea(f"Curso: {DATOS['curso']}", 12)
-        linea(f"Docente: {DATOS['docente']}", 12, despues=8)
-        linea("Integrantes:", 12, True, despues=2)
-        for n in DATOS["integrantes"]:
-            linea(n, 12, despues=0)
-        linea(DATOS["ciclo"], 12, antes=10)
-        linea(VERSION, 11, despues=2)
-        linea(f"Aplicativo en la nube: {WEB}", 10.5, despues=0)
-        linea(f"Código fuente: {GIT} (rama {RAMA})", 10.5, despues=10)
-        linea(DATOS["lugar_fecha"], 12)
+            p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after = Pt(6)
+            p.add_run().add_picture(str(logo), width=Cm(7.5))
+        linea(DATOS["universidad"].upper(), 16, True, despues=2, color=AZUL)
+        linea(DATOS["escuela"].upper(), 12, True, despues=0)
+        # línea divisoria
+        p = d.add_paragraph(); p.paragraph_format.space_after = Pt(26)
+        pPr = p._p.get_or_add_pPr(); bd = OxmlElement("w:pBdr"); b_ = OxmlElement("w:bottom")
+        for k, v in (("val", "single"), ("sz", "12"), ("space", "1"), ("color", "0B2F8A")):
+            b_.set(qn(f"w:{k}"), v)
+        bd.append(b_); pPr.append(bd)
+        linea(self.titulo.upper(), 24, True, despues=6, color=AZUL)
+        linea(self.descripcion, 12, cursiva=True, despues=22)
+        icono = R.parent.parent / "frontend" / "public" / "icon-512.png"
+        if icono.exists():
+            p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after = Pt(2)
+            p.add_run().add_picture(str(icono), width=Cm(2.2))
+        linea("LabVirgen — Laboratorio Clínico Virgen de las Nieves", 14, True, despues=0)
+        linea("Aplicativo web y móvil con arquitectura de microservicios", 12, cursiva=True, despues=26)
+        # datos del curso en dos columnas, sin bordes
+        filas = [("CURSO", DATOS["curso"]), ("DOCENTE", DATOS["docente"]), ("INTEGRANTES", "\n".join(DATOS["integrantes"])),
+                 ("CICLO", DATOS["ciclo"])]
+        t = d.add_table(rows=len(filas), cols=3); t.alignment = WD_TABLE_ALIGNMENT.CENTER
+        for i, (k, v) in enumerate(filas):
+            c0, c1, c2 = t.rows[i].cells
+            for c in (c0, c1, c2):
+                c.paragraphs[0].paragraph_format.space_after = Pt(5)
+            r = c0.paragraphs[0].add_run(k); r.bold = True; r.font.size = Pt(12)
+            c1.paragraphs[0].add_run(":").bold = True
+            for j, n in enumerate(v.split("\n")):
+                q = c2.paragraphs[0] if j == 0 else c2.add_paragraph()
+                q.paragraph_format.space_after = Pt(1 if i == 2 else 5)
+                q.add_run(n).font.size = Pt(12)
+        _anchos(t, [3.6, 0.6, 7.2], ajustar=False)
+        tblPr = t._tbl.tblPr; jc = OxmlElement("w:jc"); jc.set(qn("w:val"), "center"); tblPr.append(jc)
+        linea("JULIACA – PERÚ", 12, True, antes=95, despues=0)
+        linea(DATOS["anio"], 12, True)
         d.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
 
     def indice_lugar(self):
