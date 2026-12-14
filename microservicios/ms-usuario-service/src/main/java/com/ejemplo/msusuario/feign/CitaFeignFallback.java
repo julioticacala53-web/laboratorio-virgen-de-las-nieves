@@ -9,9 +9,13 @@ import java.util.Map;
 @Component
 public class CitaFeignFallback implements CitaFeign {
 
+    /** Lista vacía única: permite saber que las citas no se pudieron consultar (y no que el paciente no tenga citas). */
+    public static final List<Map<String, Object>> SIN_SERVICIO = java.util.Collections.unmodifiableList(new java.util.ArrayList<>());
+
+
     @Override
     public List<Map<String, Object>> delPaciente(Long pacienteId) {
-        return List.of();
+        return SIN_SERVICIO;
     }
 
     @Override

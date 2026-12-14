@@ -1,6 +1,5 @@
 package com.ejemplo.msusuario.service;
 
-import com.ejemplo.msusuario.dto.Actividad;
 import com.ejemplo.msusuario.entity.Rol;
 import com.ejemplo.msusuario.entity.Usuario;
 import com.lowagie.text.*;
@@ -36,25 +35,6 @@ public class MisDatosPdf {
     private static final Map<String, String> PAGOS = Map.of("PENDIENTE", "Pendiente", "POR_CONFIRMAR", "Por confirmar",
             "CONFIRMADO", "Confirmado", "OBSERVADO", "Observado", "RECHAZADO", "Observado");
     private static final Map<String, String> METODOS = Map.of("YAPE", "Yape", "PLIN", "Plin", "TRANSFERENCIA", "Transferencia", "SEDE", "En sede");
-    private static final Map<String, String> ACCIONES = Map.ofEntries(
-            Map.entry("LOGIN_OK", "Ingreso"), Map.entry("LOGIN_FALLIDO", "Intento de ingreso fallido"),
-            Map.entry("LOGIN_BLOQUEADO", "Ingreso bloqueado"), Map.entry("CUENTA_BLOQUEADA", "Cuenta bloqueada temporalmente"),
-            Map.entry("LOGOUT", "Cierre de sesión"), Map.entry("CLAVE_CAMBIADA", "Cambio de contraseña"),
-            Map.entry("CLAVE_RESTABLECIDA", "Contraseña restablecida"), Map.entry("CORREO_VERIFICADO", "Correo confirmado"),
-            Map.entry("REGISTRO", "Creación de la cuenta"), Map.entry("CUENTA_ACTIVADA", "Cuenta activada"),
-            Map.entry("SESIONES_CERRADAS", "Cierre de las demás sesiones"), Map.entry("DATOS_ACTUALIZADOS", "Actualización de datos"),
-            Map.entry("DATOS_EXPORTADOS", "Descarga de datos personales"), Map.entry("RECUPERACION_SOLICITADA", "Recuperación de contraseña"),
-            Map.entry("CLAVE_CAMBIO_FALLIDO", "Intento fallido de cambio de contraseña"), Map.entry("RESULTADO_CONSULTADO", "Consulta de un resultado"),
-            Map.entry("PDF_DESCARGADO", "Descarga de un informe PDF"), Map.entry("CITA_RESERVADA", "Reserva de una cita"),
-            Map.entry("CITA_CANCELADA", "Cancelación de una cita"), Map.entry("PAGO_REPORTADO", "Registro de un pago en línea"),
-            Map.entry("HISTORIAL_CONSULTADO", "Consulta de un historial"), Map.entry("RESULTADO_VALIDADO", "Validación de un resultado"),
-            Map.entry("RESULTADO_DEVUELTO", "Resultado devuelto a carga"), Map.entry("ESTADO_CAMBIADO", "Cambio de estado de una cita"),
-            Map.entry("MEDICO_ASIGNADO", "Asignación de médico"), Map.entry("CORREO_VERIFICADO_MANUAL", "Correo confirmado por el laboratorio"),
-            Map.entry("CORREO_CORREGIDO", "Corrección del correo"), Map.entry("USUARIO_CREADO", "Creación de una cuenta"),
-            Map.entry("INVITACION_REENVIADA", "Invitación reenviada"), Map.entry("VERIFICACION_REENVIADA", "Correo de confirmación reenviado"),
-            Map.entry("ADMIN_INICIAL", "Creación del administrador"), Map.entry("CATALOGO_CREADO", "Análisis agregado al catálogo"),
-            Map.entry("CATALOGO_EDITADO", "Análisis editado en el catálogo"));
-
     private final BaseFont normal;
     private final BaseFont negrita;
 
@@ -72,7 +52,7 @@ public class MisDatosPdf {
         return new Font(bold ? negrita : normal, t, Font.NORMAL, c);
     }
 
-    public byte[] generar(Usuario u, List<Map<String, Object>> citas, List<Actividad> actividad) {
+    public byte[] generar(Usuario u, List<Map<String, Object>> citas) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         Document doc = new Document(PageSize.A4, 40, 40, 40, 60);
         PdfWriter w = PdfWriter.getInstance(doc, out);
@@ -94,8 +74,7 @@ public class MisDatosPdf {
         cab.addCell(der);
         doc.add(cab);
 
-        Paragraph intro = new Paragraph("Este documento reúne toda la información personal que el laboratorio guarda sobre ti, "
-                + "en cumplimiento del derecho de acceso de la Ley N.° 29733 de Protección de Datos Personales.", f(9.5f, false, GRIS));
+        Paragraph intro = new Paragraph("Estos son los datos personales que el laboratorio tiene registrados sobre ti (Ley N.° 29733).", f(9.5f, false, GRIS));
         intro.setSpacingBefore(10);
         doc.add(intro);
 
@@ -122,22 +101,12 @@ public class MisDatosPdf {
         }
         doc.add(datos);
 
-        // Cuenta
-        doc.add(titulo("Tu cuenta"));
-        PdfPTable cuenta = new PdfPTable(new float[]{1.3f, 2.2f, 1.3f, 2.2f});
-        cuenta.setWidthPercentage(100);
-        par(cuenta, "Creada el", fh(u.getCreadoEn()));
-        par(cuenta, "Último ingreso", fh(u.getUltimoAcceso()));
-        par(cuenta, "Correo confirmado", u.isEmailVerificado() ? "Sí" : "No");
-        par(cuenta, "Estado", u.isActivo() ? "Activa" : "Desactivada");
-        par(cuenta, "Aceptó el tratamiento de datos", fh(u.getAceptoTerminosEn()));
-        par(cuenta, "Contraseña", "Guardada cifrada (nadie puede verla)");
-        doc.add(cuenta);
-
         // Citas (solo pacientes)
         if (u.getRol() == Rol.PACIENTE) {
-            doc.add(titulo("Mis citas y análisis (" + citas.size() + ")"));
-            if (citas.isEmpty()) {
+            doc.add(titulo(citas == null ? "Mis citas y análisis" : "Mis citas y análisis (" + citas.size() + ")"));
+            if (citas == null) {
+                doc.add(new Paragraph("En este momento no se pudieron consultar tus citas. Vuelve a descargar el documento en unos minutos.", f(10, false, ROJO)));
+            } else if (citas.isEmpty()) {
                 doc.add(new Paragraph("Todavía no tienes citas registradas.", f(10, false, GRIS)));
             } else {
                 PdfPTable t = tabla(new float[]{1.5f, 1.4f, 3.4f, 1.6f, 1.9f, 1f}, "Orden", "Fecha", "Análisis", "Estado", "Pago", "Total");
@@ -157,33 +126,10 @@ public class MisDatosPdf {
             }
         }
 
-        // Actividad
-        doc.add(titulo("Actividad reciente de tu cuenta"));
-        if (actividad == null || actividad.isEmpty()) {
-            doc.add(new Paragraph("Sin actividad registrada.", f(10, false, GRIS)));
-        } else {
-            PdfPTable t = tabla(new float[]{1.6f, 4.6f}, "Fecha", "Acción");
-            boolean par = false;
-            for (Actividad a : actividad) {
-                Color fondo = par ? FONDO : Color.WHITE; par = !par;
-                t.addCell(celda(new Phrase(fh(a.fecha()), f(9, false, OSCURO)), fondo, 5));
-                t.addCell(celda(new Phrase(ACCIONES.getOrDefault(a.accion(), a.accion()), f(9, false, OSCURO)), fondo, 5));
-            }
-            doc.add(t);
-        }
-
-        // Derechos (si queda poco espacio, empiezan en una página nueva para no dejar el título solo)
-        if (w.getVerticalPosition(true) < 170) doc.newPage();
-        doc.add(titulo("Tus derechos"));
-        for (String s : new String[]{
-                "Acceso: puedes descargar este documento cuando quieras desde «Mi cuenta».",
-                "Rectificación: tu celular lo cambias tú en «Mi cuenta»; para corregir nombre, DNI o fecha de nacimiento acércate a la sede con tu DNI.",
-                "Cancelación y oposición: solicítalo en la sede o al (051) 32 1450.",
-                "Conservación: los resultados validados se guardan según la NTS N.° 139-MINSA/2018/DGAIN aunque dejes de usar el portal."}) {
-            Paragraph p = new Paragraph("•  " + s, f(9.5f, false, OSCURO));
-            p.setSpacingAfter(3);
-            doc.add(p);
-        }
+        Paragraph nota = new Paragraph("Si algún dato no es correcto, acércate a la sede con tu DNI para corregirlo. "
+                + "Tu celular lo puedes cambiar tú mismo en «Mi cuenta».", f(9, false, GRIS));
+        nota.setSpacingBefore(18);
+        doc.add(nota);
         doc.close();
         return out.toByteArray();
     }
@@ -224,10 +170,6 @@ public class MisDatosPdf {
         c.setBorder(Rectangle.NO_BORDER);
         c.setPadding(pad);
         return c;
-    }
-
-    private static String fh(LocalDateTime t) {
-        return t == null ? "—" : t.format(FH);
     }
 
     private static String txt(Object o) {

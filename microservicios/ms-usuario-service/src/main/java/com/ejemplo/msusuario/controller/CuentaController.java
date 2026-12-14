@@ -113,9 +113,15 @@ public class CuentaController {
     @GetMapping("/mis-datos/pdf")
     public ResponseEntity<byte[]> misDatosPdf() {
         Usuario u = actual.get();
-        List<Map<String, Object>> citas = u.getRol() == Rol.PACIENTE ? citaFeign.delPaciente(u.getId()) : List.of();
-        List<Actividad> act = auditoriaFeign.actividad(u.getId(), u.getEmail());
-        byte[] pdf = misDatosPdf.generar(u, citas == null ? List.of() : citas, act);
+        // Si el servicio de citas no responde, el PDF lo dice en vez de afirmar que no hay citas.
+        List<Map<String, Object>> citas = null;
+        if (u.getRol() == Rol.PACIENTE) {
+            try { citas = citaFeign.delPaciente(u.getId()); } catch (RuntimeException e) { citas = null; }
+            if (citas == com.ejemplo.msusuario.feign.CitaFeignFallback.SIN_SERVICIO) citas = null;
+        } else {
+            citas = List.of();
+        }
+        byte[] pdf = misDatosPdf.generar(u, citas);
         auditoria.registrar(u, "DATOS_EXPORTADOS", "PDF");
         String nombre = "mis-datos-" + java.time.LocalDate.now() + ".pdf";
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).cacheControl(CacheControl.noStore())
