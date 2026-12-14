@@ -17,6 +17,13 @@ la versión anterior (una sola aplicación). La guía completa está en `docs/Gu
 | Correo | Gmail (contraseña de aplicación) · Mailpit en local |
 | Despliegue | Docker Compose (14 contenedores) en una VM Linux de Azure |
 
+## Gestión del proyecto (PMBOK)
+
+El **Informe Final de Gestión del Proyecto** está en [`docs/gestion/`](docs/gestion/): Acta de Constitución (versión 2),
+gestión de interesados, plan de gestión del alcance con **EDT y diccionario de la EDT**, plan del cronograma (ruta crítica y
+Gantt), plan de costos (presupuesto y curva S) y diagramas **BPMN 2.0** del proceso del laboratorio.
+Se regenera con `python3 docs/gestion/generar_informe.py`.
+
 ## Entregables: aplicativo y manuales
 
 | Entregable | Dónde |
