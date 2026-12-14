@@ -162,13 +162,12 @@ public class MisDatosPdf {
         if (actividad == null || actividad.isEmpty()) {
             doc.add(new Paragraph("Sin actividad registrada.", f(10, false, GRIS)));
         } else {
-            PdfPTable t = tabla(new float[]{1.6f, 3f, 1.6f}, "Fecha", "Acción", "Dirección IP");
+            PdfPTable t = tabla(new float[]{1.6f, 4.6f}, "Fecha", "Acción");
             boolean par = false;
             for (Actividad a : actividad) {
                 Color fondo = par ? FONDO : Color.WHITE; par = !par;
                 t.addCell(celda(new Phrase(fh(a.fecha()), f(9, false, OSCURO)), fondo, 5));
                 t.addCell(celda(new Phrase(ACCIONES.getOrDefault(a.accion(), a.accion()), f(9, false, OSCURO)), fondo, 5));
-                t.addCell(celda(new Phrase(a.ip() == null ? "—" : a.ip(), f(9, false, GRIS)), fondo, 5));
             }
             doc.add(t);
         }
