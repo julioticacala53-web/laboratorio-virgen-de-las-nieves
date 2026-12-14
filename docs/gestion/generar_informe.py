@@ -23,6 +23,7 @@ import generar_manuales as gm      # noqa: E402
 FIG = G / "figuras"
 CAP = G.parent / "manuales" / "capturas"
 ARQ = G.parent / "figuras"
+PROD = FIG / "producto"
 
 
 class Informe(gm.Manual):
@@ -305,6 +306,7 @@ def construir(m):
         ("5", "Plan de gestión del cronograma, ruta crítica y diagrama de Gantt", "6 Gestión del Cronograma"),
         ("6", "Plan de gestión de los costos, presupuesto y curva S", "7 Gestión de los Costos"),
         ("7", "Modelado del proceso del laboratorio en BPMN 2.0", "Análisis del negocio (insumo de 5.2)"),
+        ("8", "Producto final entregado: aplicativo web y móvil en la nube", "5.5 Validar el alcance (evidencia)"),
     ], [1.8, 8.6, 6.6])
 
     # ------------------------------------------------------------ 2 ACTA
@@ -487,9 +489,6 @@ def construir(m):
         ("Manuales y capacitación", "Director del laboratorio", "Actas de usuarios y administradores entrenados", "04/03/2027"),
         ("Cierre", "Director del laboratorio", "Acta de cierre", "12/03/2027"),
     ], [5.2, 4.2, 5, 2.6], tam=9.5)
-    m.p("Evidencia del entregable 1.2.3: la maqueta navegable del portal web y de la app móvil, usada para validar la "
-        "experiencia de uso antes de programar.")
-    m.figura([FIG / "maqueta_web.png", FIG / "maqueta_movil.png"], "Maqueta del portal web (izquierda) y de la app móvil (derecha)", alto_max=8)
     m.h2("Control del alcance (control de cambios)")
     m.numerada(["Quien detecta la necesidad registra una **solicitud de cambio** (qué, por qué y quién la pide).",
                 "El Gerente del proyecto evalúa el impacto en alcance, cronograma, costo y riesgos.",
@@ -645,6 +644,37 @@ def construir(m):
                "El ciclo de corrección (No: devolver para corrección) vuelve a una tarea anterior del mismo pool.",
                "Los nombres de las tareas usan verbo en infinitivo más objeto (por ejemplo, «Verificar el pago»)."])
 
+    # ------------------------------------------------------------ 8 PRODUCTO FINAL
+    m.h1("Producto final del proyecto")
+    m.p("Este capítulo muestra el resultado de los paquetes de trabajo 1.5 (aplicativo web y móvil) y 1.7.1 (despliegue en la "
+        "nube) de la EDT. Todas las imágenes son **capturas reales del sistema final**: las del portal público se tomaron del "
+        f"sitio publicado en Microsoft Azure (**{gm.WEB}**) el 14/12/2026; las de los paneles, del mismo sistema con pacientes "
+        "de ejemplo, para no mostrar datos reales de salud.")
+    m.h2("Portal público publicado en la nube")
+    m.figura([PROD / "az_inicio.png"], "Página de inicio del aplicativo publicado en Azure", alto_max=10)
+    m.figura([PROD / "az_analisis.png"], "Catálogo público de análisis con precios y preparación (RF-02)", alto_max=10)
+    m.figura([PROD / "az_mov_inicio.png", PROD / "az_mov_analisis.png"], "El mismo portal en el celular (diseño adaptable, RNF-06)", alto_max=11)
+    m.h2("Panel del paciente")
+    m.figura([PROD / "fin_pac_panel.png"], "Panel del paciente: citas, estado de la muestra y pagos (RF-03, RF-04)", alto_max=10)
+    m.figura([PROD / "fin_pac_informe.png"], "Informe de resultados validado, descargable en PDF con código QR (RF-05)", alto_max=10)
+    m.h2("Panel del personal del laboratorio")
+    m.figura([PROD / "fin_per_agenda.png"], "Agenda del laboratorio: recepción de muestras y seguimiento por estado (RF-04)", alto_max=10)
+    m.figura([PROD / "fin_per_pagos.png"], "Verificación de pagos con Yape, Plin y transferencia (cambio CR-01)", alto_max=10)
+    m.figura([PROD / "fin_per_validar.png"], "Validación de resultados por un segundo profesional (RF-05)", alto_max=10)
+    m.h2("Paneles del médico y del administrador")
+    m.figura([PROD / "fin_med_panel.png"], "Panel del médico: solo los casos que el laboratorio le asignó (RF-06)", alto_max=10)
+    m.figura([PROD / "fin_adm_auditoria.png"], "Auditoría inmutable encadenada con SHA-256 (RF-01, RNF-03)", alto_max=10)
+    m.h2("Aplicación instalada en el celular")
+    m.figura([PROD / "fin_mov_panel.png", PROD / "fin_mov_informe.png"], "App instalada en el celular: panel del paciente e informe (paquete 1.5.3)", alto_max=11)
+    m.h2("Arquitectura y repositorio")
+    m.fig(ARQ / "fig01-arquitectura.png", "Arquitectura de microservicios del aplicativo (paquetes 1.3 y 1.4)", ancho=16)
+    m.tabla("Dónde está cada entregable del proyecto", ["Entregable", "Ubicación"], [
+        ("Aplicativo web y móvil", gm.WEB),
+        ("Código fuente (rama microservicios)", gm.GIT),
+        ("Este informe de gestión", "Carpeta docs/gestion/ del repositorio"),
+        ("Manuales de instalación, configuración y uso", "Carpeta docs/manuales/ del repositorio"),
+    ], [6, 11])
+
     # ------------------------------------------------------------ 9 CONCLUSIONES
     m.h1("Conclusiones")
     m.numerada_simple([
@@ -658,8 +688,8 @@ def construir(m):
         "(curva S) para controlar el proyecto con valor ganado.",
         "El modelado BPMN mostró los problemas del proceso actual y cómo el portal los resuelve: reserva y pago en línea, código único "
         "por muestra, validación por un segundo profesional e informe verificable con QR.",
-        "Toda la documentación de gestión del proyecto se mantiene en el repositorio de GitHub (carpeta docs/gestion), junto con "
-        "las figuras y el script que recalcula el cronograma y los costos.",
+        "El producto final cumple la línea base del alcance: el aplicativo web y móvil funciona en Microsoft Azure con HTTPS y su "
+        "código y documentación están en GitHub.",
     ])
     m.h1("Recomendaciones y lecciones aprendidas")
     m.vinetas([
