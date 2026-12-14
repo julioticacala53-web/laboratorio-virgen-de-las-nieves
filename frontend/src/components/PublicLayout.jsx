@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { HOME, useAuth } from '../auth.jsx'
 import { Icon, Logo } from './Icon.jsx'
 import Chat from './Chat.jsx'
@@ -7,8 +7,14 @@ import Chat from './Chat.jsx'
 export default function PublicLayout() {
   const [open, setOpen] = useState(false)
   const [scroll, setScroll] = useState(false)
-  const { perfil } = useAuth()
+  const { perfil, listo } = useAuth()
   const { pathname } = useLocation()
+  const nav = useNavigate()
+  // Quien ya tiene sesión y abre la página entra directo a su panel. Si después vuelve al inicio
+  // con el logo (en la misma pestaña), se le deja ver la página pública.
+  useEffect(() => {
+    if (listo && perfil && pathname === '/' && !sessionStorage.getItem('lv-panel')) nav(HOME[perfil.rol], { replace: true })
+  }, [listo, perfil, pathname, nav])
   useEffect(() => {
     const f = () => {
       setScroll(window.scrollY > 40)
@@ -34,7 +40,7 @@ export default function PublicLayout() {
         </nav>
         <div className="acts">
           {perfil
-            ? <Link className="btn b-line" to={HOME[perfil.rol]}>Mi cuenta</Link>
+            ? <Link className="btn b-line" to={HOME[perfil.rol]}><Icon n="home" />Mi panel</Link>
             : <Link className="btn b-line" to="/ingresar">Ingresar</Link>}
           {pathname !== '/cita' && (!perfil || perfil.rol === 'PACIENTE') && <Link className="btn b-blue" to="/cita">Reservar</Link>}
         </div>

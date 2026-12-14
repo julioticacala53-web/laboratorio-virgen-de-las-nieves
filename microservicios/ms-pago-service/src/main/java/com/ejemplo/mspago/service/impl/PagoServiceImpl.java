@@ -27,8 +27,9 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Pago con Yape a número personal: el paciente paga desde su app y reporta el número de operación;
- * el personal lo confirma contra las notificaciones de Yape. Un número de operación no se puede usar dos veces.
+ * Pago en línea con Yape, Plin o transferencia bancaria: el paciente paga por su cuenta y reporta el número
+ * de operación; el personal lo confirma contra las notificaciones del laboratorio. Un número de operación no se
+ * puede usar dos veces.
  * Los datos de la cita (dueño, estado, código, correo) se piden a ms-cita-service por OpenFeign.
  */
 @Service
@@ -44,23 +45,35 @@ public class PagoServiceImpl implements PagoService {
 
     @Override
     @Transactional
-    public Map<String, Object> reportarYape(SesionUsuario paciente, Long citaId, String operacion, String celular, MultipartFile captura) {
+    public Map<String, Object> reportar(SesionUsuario paciente, Long citaId, String metodo, String operacion, String celular, String banco, MultipartFile captura) {
+        Pago.Metodo m;
+        try { m = Pago.Metodo.valueOf(metodo == null ? "" : metodo.toUpperCase()); } catch (IllegalArgumentException e) { m = null; }
+        if (m == null || !Pago.EN_LINEA.contains(m)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Elige Yape, Plin o transferencia");
         Map<String, Object> c = citaFeign.buscar(citaId);
         if (!paciente.id().equals(numero(c.get("pacienteId")))) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cita no encontrada");
         if ("CANCELADA".equals(c.get("estado"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "La cita está cancelada");
-        if (config.yape().numero() == null) throw new ResponseStatusException(HttpStatus.CONFLICT, "El pago con Yape no está disponible por ahora. Paga en la sede.");
+        if (!disponible(m)) throw new ResponseStatusException(HttpStatus.CONFLICT, "El pago con " + nombre(m) + " no está disponible por ahora. Elige otro método o paga en la sede.");
         Pago p = buscar(citaId);
         if (p.getEstado() == Pago.Estado.CONFIRMADO) throw new ResponseStatusException(HttpStatus.CONFLICT, "Este pago ya fue confirmado");
-        String op = operacion == null ? "" : operacion.replaceAll("\\s", "");
-        if (!op.matches("^[0-9]{6,12}$")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El número de operación tiene entre 6 y 12 dígitos (lo ves en el detalle del Yape)");
-        if (celular == null || !celular.matches("^9[0-9]{8}$")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escribe el celular desde el que yapeaste (9 dígitos)");
+        String op = operacion == null ? "" : operacion.replaceAll("[\\s-]", "").toUpperCase();
+        String bancoOrigen = null;
+        if (m == Pago.Metodo.TRANSFERENCIA) {
+            if (!op.matches("^[0-9A-Z]{4,20}$")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El número de operación de la transferencia tiene entre 4 y 20 caracteres (lo ves en la constancia)");
+            bancoOrigen = banco == null ? "" : banco.trim();
+            if (bancoOrigen.isEmpty() || bancoOrigen.length() > 40) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Indica desde qué banco hiciste la transferencia");
+            if (celular != null && !celular.isBlank() && !celular.matches("^9[0-9]{8}$")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El celular tiene 9 dígitos y empieza con 9");
+        } else {
+            if (!op.matches("^[0-9]{6,12}$")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El número de operación tiene entre 6 y 12 dígitos (lo ves en el detalle del " + nombre(m) + ")");
+            if (celular == null || !celular.matches("^9[0-9]{8}$")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escribe el celular desde el que pagaste con " + nombre(m) + " (9 dígitos)");
+        }
         if (!op.equals(p.getOperacion()) && pagoRepository.existsByOperacion(op))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ese número de operación ya fue registrado");
         byte[] img = captura == null || captura.isEmpty() ? null : Imagenes.limpiar(captura);
 
-        p.setMetodo(Pago.Metodo.YAPE);
+        p.setMetodo(m);
         p.setOperacion(op);
-        p.setCelularPagador(celular);
+        p.setCelularPagador(celular == null || celular.isBlank() ? null : celular);
+        p.setBancoOrigen(bancoOrigen);
         p.setEstado(Pago.Estado.POR_CONFIRMAR);
         p.setReportadoEn(LocalDateTime.now());
         p.setMotivoRechazo(null);
@@ -73,7 +86,7 @@ public class PagoServiceImpl implements PagoService {
             cp.setImagen(img);
             comprobanteRepository.save(cp);
         }
-        auditoria.registrar(paciente, "PAGO_REPORTADO", c.get("codigo") + " · Yape op. " + op + " · S/ " + p.getMonto());
+        auditoria.registrar(paciente, "PAGO_REPORTADO", c.get("codigo") + " · " + nombre(m) + " op. " + op + " · S/ " + p.getMonto());
         return conPago(c, p);
     }
 
@@ -109,11 +122,11 @@ public class PagoServiceImpl implements PagoService {
         String email = String.valueOf(c.get("pacienteEmail")), nombres = String.valueOf(c.get("pacienteNombres"));
         if (aprobar) {
             correo.enviar(email, "Pago confirmado " + codigo, "Recibimos tu pago", "Hola, " + nombres + ":",
-                    new String[]{"Confirmamos tu pago con Yape de S/ " + p.getMonto() + " para la cita " + codigo + " (operación " + p.getOperacion() + ").",
+                    new String[]{"Confirmamos tu pago con " + nombre(p.getMetodo()) + " de S/ " + p.getMonto() + " para la cita " + codigo + " (operación " + p.getOperacion() + ").",
                             "Solo te falta asistir a tu cita. ¡Te esperamos!"}, "Ver mi cita", correo.url("/paciente"), null);
         } else {
             correo.enviar(email, "Revisa tu pago " + codigo, "No pudimos confirmar tu pago", "Hola, " + nombres + ":",
-                    new String[]{"No encontramos el Yape con operación " + p.getOperacion() + " por S/ " + p.getMonto() + ".", "Motivo: " + motivo.trim(),
+                    new String[]{"No encontramos el pago con " + nombre(p.getMetodo()) + " (operación " + p.getOperacion() + ") por S/ " + p.getMonto() + ".", "Motivo: " + motivo.trim(),
                             "Puedes volver a registrar el número de operación correcto o pagar en la sede."}, "Revisar mi pago", correo.url("/paciente"), null);
         }
         return conPago(c, p);
@@ -158,6 +171,25 @@ public class PagoServiceImpl implements PagoService {
     }
 
     // ===================== Ayudas =====================
+
+    /** El método está configurado por el administrador. */
+    private boolean disponible(Pago.Metodo m) {
+        return switch (m) {
+            case YAPE -> config.billetera("yape").numero() != null;
+            case PLIN -> config.billetera("plin").numero() != null;
+            case TRANSFERENCIA -> config.transferencia() != null;
+            case SEDE -> true;
+        };
+    }
+
+    static String nombre(Pago.Metodo m) {
+        return switch (m) {
+            case YAPE -> "Yape";
+            case PLIN -> "Plin";
+            case TRANSFERENCIA -> "transferencia bancaria";
+            case SEDE -> "pago en sede";
+        };
+    }
 
     private Pago buscar(Long citaId) {
         return pagoRepository.findByCitaId(citaId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pago no encontrado"));

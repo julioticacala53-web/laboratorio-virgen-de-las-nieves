@@ -918,3 +918,79 @@ footer h4{color:#2B3035}footer a:hover{color:#2B3035}
 .chat form .btn{width:42px;padding:0;border-radius:50%}
 @media(max-width:600px){.chat{right:8px;left:8px;bottom:8px;width:auto;height:calc(100dvh - 90px)}}
 @media(max-width:1020px){.pub .acts{margin-left:auto}.pub .burger{margin-left:8px}}
+
+/* =====================================================================
+   Texto seleccionado legible (antes quedaba gris oscuro sobre gris oscuro).
+   ===================================================================== */
+::selection,.oscuro ::selection,.pub ::selection{background:rgba(179,38,30,.16);color:#1C1F22}
+.b-blue::selection,.b-red::selection,.chat header ::selection,.m-tl ::selection,.m-cta ::selection,.ready ::selection{background:rgba(255,255,255,.3);color:#fff}
+
+/* =====================================================================
+   Métodos de pago: distintivos, selector de la reserva y pago en línea.
+   ===================================================================== */
+.mp{display:inline-grid;place-items:center;flex:none;min-width:38px;height:24px;padding:0 7px;border-radius:7px;font:800 12.5px/1 var(--sans);font-style:italic;letter-spacing:-.01em;color:#fff;vertical-align:middle}
+.mp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mp-yape{background:#742284}
+.mp-plin{background:linear-gradient(135deg,#00B6C9,#2C4BD8);font-style:normal;letter-spacing:.01em}
+.mp-transferencia{background:#2B3035;padding:0}
+.mp-sede{background:#ECECEB;color:#2B3035;padding:0}
+.mp-g{min-width:46px;height:46px;border-radius:12px;font-size:15px}.mp-g svg{width:22px;height:22px}
+.opt-pay{align-items:center}.opt-pay input{margin-top:0}.opt-pay .mp{min-width:44px;height:30px;border-radius:9px}
+.opt-pay .mp-transferencia,.opt-pay .mp-sede{min-width:44px}
+
+.paytabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.paytab{display:inline-flex;align-items:center;gap:9px;padding:7px 14px 7px 8px;border-radius:999px;border:1px solid var(--line2);background:#fff;font:600 14px var(--sans);color:var(--ink2);cursor:pointer;transition:.15s}
+.paytab:hover{border-color:var(--ink2)}
+.paytab.on{border-color:#2B3035;background:#2B3035;color:#fff}
+.pay{display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:start}
+.pay-card{border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px;background:#F5F5F4;border:1px solid var(--line)}
+.pay-monto{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:6px 0 2px}
+.pay-monto small{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pay-monto b{font-family:var(--serif);font-weight:500;font-size:40px;line-height:1.05;color:#1C1F22}
+.pay-monto span{font:500 12px var(--mono);color:var(--muted)}
+.pay-qr{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.pay-qr img{width:100%;max-width:250px;height:auto;display:block;border-radius:16px;box-shadow:0 18px 40px -22px rgba(0,0,0,.45);background:#fff}
+.pay-qr figcaption{font-size:12.5px;color:var(--muted)}
+.pay-qr.vacio{height:150px;justify-content:center;border:1px dashed var(--line2);border-radius:16px;color:var(--muted);background:#fff}.pay-qr.vacio svg.i{width:34px;height:34px}
+.pc-yape .pay-qr.vacio{border-color:#C9A3D1}.pc-plin .pay-qr.vacio{border-color:#9FD3E6}
+.pay-datos{display:flex;flex-direction:column;gap:8px}
+.cp{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.cp small{display:block;font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.cp>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cp b{font:500 16.5px var(--mono);letter-spacing:.03em;color:#1C1F22;word-break:break-all}.cp b.t{font:600 14.5px var(--sans);letter-spacing:0}
+.cp-btn{flex:none;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line2);background:#fff;border-radius:999px;padding:4px 11px;font:600 12px var(--sans);color:#2B3035;cursor:pointer}
+.cp-btn:hover{border-color:#B3261E;color:#B3261E}.cp-btn svg.i{width:13px;height:13px}
+.pay-banco{display:flex;align-items:center;gap:12px;padding:4px 2px 6px}.pay-banco b{display:block;font-size:16px}.pay-banco small{color:var(--muted);font-size:13px}
+.pay-form{display:flex;flex-direction:column;gap:14px}
+@media(max-width:760px){.pay{grid-template-columns:1fr}.pay-qr img{max-width:230px}}
+
+/* Ajustes de pago (administrador) */
+.aj-lista{display:flex;flex-direction:column;gap:16px;max-width:920px}
+.aj-h{display:flex;align-items:center;gap:14px;margin-bottom:18px}.aj-h>div{flex:1}
+.aj-h h3{font-size:18px}.aj-h small{color:var(--muted);font-size:13px}.aj-h small.on{color:var(--ok);font-weight:600}
+.aj-b{display:grid;grid-template-columns:1fr 220px;gap:24px;align-items:start}
+.aj-f{display:flex;flex-direction:column;gap:14px}
+.aj-g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.aj-qr{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.aj-qr img{width:100%;max-width:200px;border-radius:14px;box-shadow:0 12px 30px -18px rgba(0,0,0,.4)}
+.aj-qr-vacio{width:160px;height:160px;border:1px dashed var(--line2);border-radius:14px;display:grid;place-items:center;align-content:center;gap:6px;color:var(--muted)}.aj-qr-vacio svg.i{width:34px;height:34px}
+.aj-qr small{font-size:12px;line-height:1.4}
+@media(max-width:760px){.aj-b,.aj-g{grid-template-columns:1fr}}
+.pub .acts .b-line svg.i{width:17px;height:17px}
+
+/* Restos de la paleta café que la paleta grafito no cubría */
+.pub .find{background:#FFFFFF}.pub .find:focus-within{border-color:#2B3035}
+.badge{background:#B3261E;color:#fff}
+.mtabs a.active svg.i{background:#2B3035!important;color:#fff!important}
+
+/* Pago en línea: dato copiable con el botón junto a la etiqueta y el valor debajo, sin cortes raros */
+.cp{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px}
+.cp small{grid-column:1;margin:0}
+.cp>div{display:contents}
+.cp b{grid-column:1/-1;grid-row:2;font-size:15.5px;word-break:normal;overflow-wrap:anywhere;margin-top:3px}
+.cp-btn{grid-column:2;grid-row:1}
+.pasos{list-style:decimal}
+.pasos li::marker{font-weight:700;color:#B3261E}
+.pasos b{white-space:nowrap}
+.day.on small{color:rgba(255,255,255,.78)!important}
+.aj-f>.btn{align-self:flex-start;min-width:170px}

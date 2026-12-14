@@ -5,6 +5,7 @@ import { Icon } from '../../components/Icon.jsx'
 import Modal from '../../components/Modal.jsx'
 import Seguimiento from '../../components/Seguimiento.jsx'
 import { useToast } from '../../components/Toast.jsx'
+import { etiquetaPago } from '../../components/MetodoPago.jsx'
 
 /** Acción principal según el estado de la muestra. */
 export function Accion({ c, onCambio, compacto }) {
@@ -29,7 +30,7 @@ export function Accion({ c, onCambio, compacto }) {
     <>
       <span className="acts-row">{btn}{c.estado === 'PENDIENTE' && <button className={`${cls} b-line`} onClick={() => setModal('cancelar')} aria-label="Cancelar cita"><Icon n="x" />{compacto ? '' : 'Cancelar'}</button>}</span>
       {modal === 'cobro' && <Modal titulo="Recibir muestra" onClose={() => setModal(null)}>
-        <p>El pago de <b>{c.paciente}</b> no está confirmado{c.pago.estado === 'POR_CONFIRMAR' ? ' (hay un Yape por revisar en Pagos)' : ''}.</p>
+        <p>El pago de <b>{c.paciente}</b> no está confirmado{c.pago.estado === 'POR_CONFIRMAR' ? ' (hay un pago en línea por revisar en Pagos)' : ''}.</p>
         <div className="cobro"><span>Cobrar en sede</span><b>{soles(c.total)}</b></div>
         <div className="modal-acts"><button className="btn b-blue" disabled={enviando} onClick={() => cambiar('RECIBIDA', { cobroEnSede: true })}>Cobré {soles(c.total)} y recibo la muestra</button>
           <button className="btn b-line" onClick={() => setModal(null)}>Volver</button></div></Modal>}
@@ -61,7 +62,7 @@ export function FichaCita({ id, onClose, onCambio }) {
           <div><small>Paciente</small><b>{c.paciente}</b><span>DNI {c.dniPaciente} · {c.celularPaciente}</span></div>
           <div><small>Cita</small><b>{fecha(c.fechaHora)} · {hora(c.fechaHora)}</b><span>{c.modalidad === 'SEDE' ? 'Sede' : `Domicilio: ${c.direccion}`}</span></div>
           <div><small>Análisis</small><b>{c.analisis.map((a) => a.nombre).join(', ')}</b><span>{c.tieneOrden ? 'Con orden médica' : 'Sin orden médica'}{c.medicoSolicitante ? ` · Indicó: ${c.medicoSolicitante}` : ''}</span></div>
-          <div><small>Pago</small><b>{soles(c.total)} · <span className={`st ${PAGOS[c.pago.estado][1]}`}>{PAGOS[c.pago.estado][0]}</span></b><span>{c.pago.metodo === 'YAPE' ? `Yape${c.pago.operacion ? ` op. ${c.pago.operacion}` : ''}` : 'En sede'}{c.pago.revisadoPor ? ` · ${c.pago.revisadoPor}` : ''}</span></div>
+          <div><small>Pago</small><b>{soles(c.total)} · <span className={`st ${PAGOS[c.pago.estado][1]}`}>{PAGOS[c.pago.estado][0]}</span></b><span>{etiquetaPago(c.pago)}{c.pago.revisadoPor ? ` · ${c.pago.revisadoPor}` : ''}</span></div>
         </div>
         <label className="lbl" htmlFor="asg" style={{ marginTop: 16 }}>Médico con acceso al caso (RF-06)</label>
         <select className="in" id="asg" value={c.medicoId || ''} onChange={(e) => asignar(e.target.value)} disabled={c.estado === 'CANCELADA'}>

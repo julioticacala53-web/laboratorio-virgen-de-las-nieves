@@ -28,12 +28,13 @@ export default function AppLayout({ roles }) {
     const t = setInterval(cargar, 60000)
     return () => clearInterval(t)
   }, [staff, pathname])
+  useEffect(() => { if (perfil) sessionStorage.setItem('lv-panel', '1') }, [perfil])
 
   if (!listo) return <div className="loading">Cargando…</div>
   if (!perfil) return <Navigate to={`/ingresar?next=${encodeURIComponent(pathname)}`} replace />
   if (roles && !roles.includes(perfil.rol)) return <Navigate to="/" replace />
   const iniciales = (perfil.nombres[0] + perfil.apellidos[0]).toUpperCase()
-  const salir = async () => { await logout(); nav('/') }
+  const salir = async () => { await logout(); sessionStorage.removeItem('lv-panel'); nav('/') }
   const items = NAV[perfil.rol]
   const link = ([to, i, t, b]) => (
     <NavLink key={to} to={to} end={to === '/personal' || to === '/paciente'}>

@@ -13,7 +13,7 @@ import java.util.Optional;
 
 public interface PagoService {
 
-    Map<String, Object> reportarYape(SesionUsuario paciente, Long citaId, String operacion, String celular, MultipartFile captura);
+    Map<String, Object> reportar(SesionUsuario paciente, Long citaId, String metodo, String operacion, String celular, String banco, MultipartFile captura);
 
     List<Map<String, Object>> porConfirmar();
 

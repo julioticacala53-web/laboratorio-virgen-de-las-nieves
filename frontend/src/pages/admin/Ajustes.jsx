@@ -3,46 +3,101 @@ import { api } from '../../api.js'
 import { olvidarInfo } from '../../useAnalisis.js'
 import { Icon } from '../../components/Icon.jsx'
 import { useToast } from '../../components/Toast.jsx'
+import { BANCOS, Marca } from '../../components/MetodoPago.jsx'
 
-/** Datos de cobro con Yape que verá el paciente. */
-export default function Ajustes() {
+/** Yape o Plin: número, titular y QR. */
+function Billetera({ tipo, nombre, datos, onCambio }) {
   const toast = useToast()
-  const [numero, setNumero] = useState('')
-  const [titular, setTitular] = useState('')
-  const [tieneQr, setTieneQr] = useState(false)
+  const [numero, setNumero] = useState(datos?.numero || '')
+  const [titular, setTitular] = useState(datos?.titular || '')
+  const [tieneQr, setTieneQr] = useState(!!datos?.tieneQr)
   const [v, setV] = useState(0)
   const [error, setError] = useState('')
-  const [listo, setListo] = useState(false)
-  useEffect(() => { api('/admin/configuracion/yape').then((y) => { setNumero(y.numero || ''); setTitular(y.titular || ''); setTieneQr(y.tieneQr) }).catch(() => {}).finally(() => setListo(true)) }, [])
+  const activo = !!datos?.numero
+  const t = tipo.toLowerCase()
+
   const guardar = async (e) => {
     e.preventDefault(); setError('')
-    try { await api('/admin/configuracion/yape', { method: 'PUT', body: { numero, titular } }); olvidarInfo(); toast('Datos de Yape guardados') } catch (err) { setError(err.message) }
+    try { await api(`/admin/configuracion/billetera/${t}`, { method: 'PUT', body: { numero, titular } }); olvidarInfo(); onCambio(); toast(`Datos de ${nombre} guardados`) } catch (err) { setError(err.message) }
   }
   const subirQr = async (f) => {
     if (!f) return
     if (f.size > 2 * 1024 * 1024) return toast('La imagen pesa más de 2 MB')
     const fd = new FormData(); fd.append('imagen', f)
-    try { await api('/admin/configuracion/yape-qr', { method: 'POST', form: fd }); setTieneQr(true); setV(Date.now()); olvidarInfo(); toast('QR actualizado') } catch (err) { toast(err.message) }
+    try { await api(`/admin/configuracion/billetera/${t}/qr`, { method: 'POST', form: fd }); setTieneQr(true); setV(Date.now()); olvidarInfo(); toast('QR actualizado') } catch (err) { toast(err.message) }
+  }
+  const quitar = async () => {
+    try { await api(`/admin/configuracion/billetera/${t}`, { method: 'DELETE' }); setNumero(''); setTitular(''); setTieneQr(false); olvidarInfo(); onCambio(); toast(`${nombre} desactivado`) } catch (err) { toast(err.message) }
+  }
+
+  return (
+    <section className="card pad aj">
+      <header className="aj-h"><Marca m={tipo} grande /><div><h3>{nombre}</h3><small className={activo ? 'on' : ''}>{activo ? 'Activo · los pacientes lo ven al pagar' : 'Inactivo'}</small></div>
+        {activo && <button type="button" className="btn b-ghost sm-btn" onClick={quitar}>Desactivar</button>}</header>
+      <div className="aj-b">
+        <form onSubmit={guardar} className="aj-f">
+          {error && <div className="err" style={{ display: 'block' }} role="alert">{error}</div>}
+          <div><label className="lbl" htmlFor={`${t}N`}>Número de celular</label><input className="in" id={`${t}N`} inputMode="tel" value={numero} onChange={(e) => setNumero(e.target.value.replace(/\D/g, '').slice(0, 9))} required pattern="9[0-9]{8}" title="9 dígitos" placeholder="9XXXXXXXX" /></div>
+          <div><label className="lbl" htmlFor={`${t}T`}>Titular (como aparece en {nombre})</label><input className="in" id={`${t}T`} value={titular} onChange={(e) => setTitular(e.target.value)} required maxLength={80} placeholder="Nombre y apellido" /></div>
+          <button className="btn b-blue">Guardar</button>
+        </form>
+        <div className="aj-qr">
+          {tieneQr ? <img src={`/api/info/${t}-qr?v=${v}`} alt={`QR de ${nombre} configurado`} /> : <div className="aj-qr-vacio"><Icon n="qr" /><small>Sin QR</small></div>}
+          <label className="btn b-line sm-btn" htmlFor={`${t}Q`}><Icon n="upl" />{tieneQr ? 'Cambiar QR' : 'Subir QR'}</label>
+          <input id={`${t}Q`} type="file" accept="image/png,image/jpeg" className="sr" onChange={(e) => subirQr(e.target.files[0])} />
+          <small className="muted">En {nombre}: {tipo === 'YAPE' ? 'Mi QR → Descargar' : 'Mi QR → Compartir o guardar'}. PNG o JPG, máx. 2 MB.</small>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Cuenta bancaria para transferencias. */
+function Cuenta({ datos, onCambio }) {
+  const toast = useToast()
+  const [f, setF] = useState({ banco: datos?.banco || 'BCP', titular: datos?.titular || '', cuenta: datos?.cuenta || '', cci: datos?.cci || '' })
+  const [error, setError] = useState('')
+  const activo = !!datos?.cuenta
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  const guardar = async (e) => {
+    e.preventDefault(); setError('')
+    try { await api('/admin/configuracion/transferencia', { method: 'PUT', body: f }); olvidarInfo(); onCambio(); toast('Cuenta bancaria guardada') } catch (err) { setError(err.message) }
+  }
+  const quitar = async () => {
+    try { await api('/admin/configuracion/transferencia', { method: 'DELETE' }); setF({ banco: 'BCP', titular: '', cuenta: '', cci: '' }); olvidarInfo(); onCambio(); toast('Transferencias desactivadas') } catch (err) { toast(err.message) }
   }
   return (
+    <section className="card pad aj">
+      <header className="aj-h"><Marca m="TRANSFERENCIA" grande /><div><h3>Transferencia bancaria</h3><small className={activo ? 'on' : ''}>{activo ? 'Activo · los pacientes lo ven al pagar' : 'Inactivo'}</small></div>
+        {activo && <button type="button" className="btn b-ghost sm-btn" onClick={quitar}>Desactivar</button>}</header>
+      <form onSubmit={guardar} className="aj-f aj-g">
+        {error && <div className="err" style={{ display: 'block', gridColumn: '1/-1' }} role="alert">{error}</div>}
+        <div><label className="lbl" htmlFor="tB">Banco</label><select className="in" id="tB" value={f.banco} onChange={set('banco')}>{BANCOS.filter((b) => b !== 'Otro').map((b) => <option key={b}>{b}</option>)}</select></div>
+        <div><label className="lbl" htmlFor="tT">Titular de la cuenta</label><input className="in" id="tT" value={f.titular} onChange={set('titular')} required maxLength={80} placeholder="Nombre o razón social" /></div>
+        <div><label className="lbl" htmlFor="tC">Número de cuenta</label><input className="in" id="tC" inputMode="numeric" value={f.cuenta} onChange={(e) => setF({ ...f, cuenta: e.target.value.replace(/[^0-9-]/g, '').slice(0, 24) })} required placeholder="Ej. 191-12345678-0-12" /></div>
+        <div><label className="lbl" htmlFor="tI">CCI (20 dígitos)</label><input className="in" id="tI" inputMode="numeric" value={f.cci} onChange={(e) => setF({ ...f, cci: e.target.value.replace(/\D/g, '').slice(0, 20) })} required pattern="[0-9]{20}" title="20 dígitos" placeholder="00219100123456780120" /></div>
+        <div style={{ gridColumn: '1/-1' }}><button className="btn b-blue">Guardar</button></div>
+      </form>
+    </section>
+  )
+}
+
+/** Medios de pago en línea que verá el paciente: Yape, Plin y transferencia. */
+export default function Ajustes() {
+  const [d, setD] = useState(null)
+  const [error, setError] = useState('')
+  const cargar = () => api('/admin/configuracion/pagos').then(setD).catch((e) => setError(e.message))
+  useEffect(() => { cargar() }, [])
+  return (
     <>
-      <div className="mh"><div><h1 className="h2">Ajustes de pago</h1><p>Configura el Yape donde los pacientes pagarán sus análisis.</p></div></div>
-      {!listo ? <p className="loading">Cargando…</p> : <div className="g2">
-        <form className="card pad" onSubmit={guardar} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <h3><span className="yape-mini">yape</span> Datos de cobro</h3>
-          {error && <div className="err" style={{ display: 'block' }} role="alert">{error}</div>}
-          <div><label className="lbl" htmlFor="yN">Número de celular con Yape</label><input className="in" id="yN" inputMode="tel" value={numero} onChange={(e) => setNumero(e.target.value.replace(/\D/g, '').slice(0, 9))} required pattern="9[0-9]{8}" title="9 dígitos" placeholder="9XXXXXXXX" /></div>
-          <div><label className="lbl" htmlFor="yT">Nombre del titular (como aparece en Yape)</label><input className="in" id="yT" value={titular} onChange={(e) => setTitular(e.target.value)} required maxLength={80} placeholder="Ej. Julio T." /></div>
-          <button className="btn b-blue">Guardar</button>
-          <p className="note">El paciente verá este número y el monto exacto. Registra el número de operación y el personal confirma el pago en «Pagos».</p>
-        </form>
-        <div className="card pad" style={{ textAlign: 'center' }}>
-          <h3 style={{ marginBottom: 12 }}>Código QR</h3>
-          {tieneQr ? <img src={`/api/info/yape-qr?v=${v}`} alt="QR de Yape configurado" style={{ width: 220, height: 220, objectFit: 'contain', borderRadius: 14, border: '1px solid var(--line)' }} /> : <div className="yape-qr vacio" style={{ margin: '0 auto' }}><Icon n="qr" /><small>Sin QR</small></div>}
-          <label className="btn b-line" style={{ marginTop: 16 }} htmlFor="qrf"><Icon n="upl" />{tieneQr ? 'Cambiar QR' : 'Subir QR'}</label>
-          <input id="qrf" type="file" accept="image/png,image/jpeg" className="sr" onChange={(e) => subirQr(e.target.files[0])} />
-          <p className="note">En la app Yape: <b>Mi QR → Descargar</b>. Sube esa imagen (PNG o JPG, máx. 2 MB).</p>
-        </div>
+      <div className="mh"><div><h1 className="h2">Ajustes de pago</h1><p>Activa los medios con los que los pacientes pueden pagar en línea. El pago en la sede siempre está disponible.</p></div></div>
+      {error && <p className="err" style={{ display: 'block' }}>{error}</p>}
+      {!d && !error && <p className="loading">Cargando…</p>}
+      {d && <div className="aj-lista">
+        <Billetera tipo="YAPE" nombre="Yape" datos={d.yape} onCambio={cargar} />
+        <Billetera tipo="PLIN" nombre="Plin" datos={d.plin} onCambio={cargar} />
+        <Cuenta datos={d.transferencia} onCambio={cargar} />
+        <p className="note">El paciente ve estos datos con el monto exacto, paga y registra el número de operación. El personal lo confirma en «Pagos».</p>
       </div>}
     </>
   )

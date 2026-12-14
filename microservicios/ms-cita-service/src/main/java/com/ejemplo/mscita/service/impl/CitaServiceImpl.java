@@ -135,8 +135,10 @@ public class CitaServiceImpl implements CitaService {
         ps.add("Análisis: " + c.getAnalisis().stream().map(AnalisisDto::nombre).collect(Collectors.joining(", ")) + ". Total: S/ " + c.getTotal() + ".");
         ps.add(ayuno > 0 ? "Importante: ven con " + ayuno + " horas de ayuno (puedes tomar agua)." : "Estos análisis no requieren ayuno.");
         if (c.isTieneOrden()) ps.add("Recuerda traer tu orden médica.");
-        ps.add("YAPE".equals(c.getPago().metodo())
-                ? "Elegiste pagar con Yape: desde tu cuenta registra el número de operación para que confirmemos tu pago."
+        String metodo = c.getPago().metodo();
+        ps.add(!"SEDE".equals(metodo)
+                ? "Elegiste pagar con " + switch (metodo) { case "PLIN" -> "Plin"; case "TRANSFERENCIA" -> "transferencia bancaria"; default -> "Yape"; }
+                        + ": desde tu cuenta registra el número de operación para que confirmemos tu pago."
                 : "Pagarás en la sede (o al personal que visite tu domicilio) antes de la toma de muestra.");
         correo.enviar(c.getPacienteEmail(), "Cita reservada " + c.getCodigo(), "Tu cita está reservada", "Hola, " + c.getPacienteNombres() + ":",
                 ps.toArray(String[]::new), "Ver mi cita", correo.url("/paciente"), "Lleva tu DNI. Si no puedes asistir, cancela la cita desde tu cuenta.");
@@ -224,7 +226,7 @@ public class CitaServiceImpl implements CitaService {
             if (c.getPago() == null) throw error(HttpStatus.SERVICE_UNAVAILABLE, "El servicio de pagos no está disponible en este momento. Inténtalo en unos minutos.");
             if (!c.getPago().confirmado()) {
                 if (!req.cobroEnSede())
-                    throw error(HttpStatus.CONFLICT, "El pago no está confirmado. Confirma el Yape o registra el cobro en sede.");
+                    throw error(HttpStatus.CONFLICT, "El pago no está confirmado. Confirma el pago en línea (en Pagos) o registra el cobro en sede.");
                 // Feign → ms-pago-service: registra el cobro (y su auditoría)
                 c.setPago(pagoFeign.cobrarEnSede(c.getId(), new CobroSede(quien.id(), quien.email(), quien.nombre(), c.getCodigo())));
             }

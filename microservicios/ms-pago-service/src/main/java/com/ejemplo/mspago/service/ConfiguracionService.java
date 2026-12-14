@@ -1,16 +1,27 @@
 package com.ejemplo.mspago.service;
 
-import com.ejemplo.mspago.dto.PagoDtos.Yape;
+import com.ejemplo.mspago.dto.PagoDtos.Billetera;
+import com.ejemplo.mspago.dto.PagoDtos.Transferencia;
 
 import java.util.Optional;
 
+/** Datos de cobro del laboratorio: Yape, Plin y cuenta para transferencias. */
 public interface ConfiguracionService {
 
-    Yape yape();
+    /** tipo = "yape" o "plin". */
+    Billetera billetera(String tipo);
 
-    void guardarYape(String numero, String titular);
+    void guardarBilletera(String tipo, String numero, String titular);
 
-    Optional<byte[]> qr();
+    Optional<byte[]> qr(String tipo);
 
-    void guardarQr(byte[] png);
+    void guardarQr(String tipo, byte[] png);
+
+    void quitarBilletera(String tipo);
+
+    Transferencia transferencia();
+
+    void guardarTransferencia(Transferencia t);
+
+    void quitarTransferencia();
 }

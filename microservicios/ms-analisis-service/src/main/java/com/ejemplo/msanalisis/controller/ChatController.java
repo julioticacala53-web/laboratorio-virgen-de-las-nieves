@@ -35,7 +35,7 @@ public class ChatController {
     public record Respuesta(String respuesta, List<String> sugerencias, List<Enlace> enlaces) {}
 
     private static final List<String> SUGERENCIAS = List.of("¿Cuál es el horario?", "¿Cuánto cuesta el hemograma?",
-            "¿Necesito ayuno para la glucosa?", "¿Cómo pago con Yape?", "¿Cómo veo mis resultados?");
+            "¿Necesito ayuno para la glucosa?", "¿Cómo puedo pagar?", "¿Cómo veo mis resultados?");
 
     /** Sinónimos frecuentes → código del análisis. */
     private static final Map<String, String> ALIAS = Map.ofEntries(
@@ -93,11 +93,15 @@ public class ChatController {
                     List.of("¿Cuál es el horario?"), List.of(new Enlace("Ver sede y horarios", "/#sede")));
         if (contiene(t, "yape", "pago", "pagar", "plin", "tarjeta", "efectivo", "transferencia")) {
             Map<String, Object> y = pagoFeign.info();
-            String numero = String.valueOf(y.getOrDefault("yapeNumero", "")), titular = String.valueOf(y.getOrDefault("yapeTitular", ""));
-            String yape = numero.isBlank() ? "Por ahora el pago es en la sede (efectivo)."
-                    : "Puedes pagar con Yape al " + numero + (titular.isBlank() ? "" : " (" + titular + ")")
-                    + ": al reservar eliges «Yape», yapeas el monto exacto y registras el número de operación desde tu cuenta. El personal lo confirma y te avisamos por correo. También puedes pagar en la sede.";
-            return new Respuesta(yape, List.of("¿Cómo reservo una cita?"), List.of(new Enlace("Ir a mi cuenta", "/paciente")));
+            List<String> medios = new ArrayList<>();
+            String yape = String.valueOf(y.getOrDefault("yapeNumero", "")), plin = String.valueOf(y.getOrDefault("plinNumero", ""));
+            if (!yape.isBlank()) medios.add("Yape al " + yape);
+            if (!plin.isBlank()) medios.add("Plin al " + plin);
+            if (y.get("transferencia") instanceof Map<?, ?> tr && tr.get("cuenta") != null) medios.add("transferencia a la cuenta " + tr.get("banco") + " " + tr.get("cuenta"));
+            String texto = medios.isEmpty() ? "Por ahora el pago es en la sede (efectivo)."
+                    : "Puedes pagar con " + String.join(", ", medios) + ". Al reservar eliges el método, pagas el monto exacto y registras "
+                    + "el número de operación desde tu cuenta. El personal lo confirma y te avisamos por correo. También puedes pagar en la sede.";
+            return new Respuesta(texto, List.of("¿Cómo reservo una cita?"), List.of(new Enlace("Ir a mi cuenta", "/paciente")));
         }
         if (contiene(t, "domicilio", "casa", "a mi casa", "movilidad"))
             return new Respuesta("Sí, vamos a tu domicilio. Al reservar elige «A domicilio» y escribe tu dirección. Tiene un recargo de S/ "

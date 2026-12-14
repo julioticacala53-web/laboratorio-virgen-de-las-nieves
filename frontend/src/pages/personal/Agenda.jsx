@@ -3,6 +3,7 @@ import { useAuth } from '../../auth.jsx'
 import { ESTADOS, PAGOS, api, hora, isoLocal, soles } from '../../api.js'
 import { Icon } from '../../components/Icon.jsx'
 import { Accion, FichaCita } from './CitaStaff.jsx'
+import { METODOS } from '../../components/MetodoPago.jsx'
 
 export default function Agenda() {
   const { perfil } = useAuth()
@@ -34,7 +35,7 @@ export default function Agenda() {
           <div className="card kpi"><small>Citas de hoy</small><b>{res.citasHoy}</b><span>{res.domicilio} a domicilio</span></div>
           <div className="card kpi"><small>Por recibir</small><b>{res.porRecibir}</b><span>pacientes por atender</span></div>
           <div className="card kpi"><small>En laboratorio</small><b>{res.enLaboratorio}</b><span>{res.porValidar} por validar</span></div>
-          <div className="card kpi"><small>Cobrado hoy</small><b>{soles(res.ingresosHoy)}</b><span>{res.pagosPorConfirmar} Yape por revisar</span></div>
+          <div className="card kpi"><small>Cobrado hoy</small><b>{soles(res.ingresosHoy)}</b><span>{res.pagosPorConfirmar} pago{res.pagosPorConfirmar === 1 ? '' : 's'} por revisar</span></div>
           <div className="card kpi week"><small>Citas por día · últimos 7 días</small>
             <div className="bars">{res.semana.map((d, i) => { const f = new Date(d.fecha + 'T12:00'); return (
               <div key={d.fecha} className={`bar ${i === 6 ? 'hoy' : ''}`} title={`${d.citas} citas`}><em>{d.citas}</em><i style={{ height: `${Math.max(4, (d.citas / max) * 100)}%` }} /><span>{['D', 'L', 'M', 'M', 'J', 'V', 'S'][f.getDay()]}</span></div>) })}</div></div>
@@ -52,7 +53,7 @@ export default function Agenda() {
                 <td><b>{c.paciente}</b><div className="muted sm">{c.codigo}{c.medico ? ` · ${c.medico}` : ''}</div></td>
                 <td className="hide-s muted sm">{c.analisis.map((a) => a.nombre).join(', ')}</td>
                 <td><span className={`st ${ESTADOS[c.estado][1]}`}>{ESTADOS[c.estado][0]}</span></td>
-                <td className="hide-s">{c.estado !== 'CANCELADA' && <span className={`st ${PAGOS[c.pago.estado][1]}`}>{c.pago.metodo === 'YAPE' ? 'Yape · ' : ''}{PAGOS[c.pago.estado][0]}</span>}</td>
+                <td className="hide-s">{c.estado !== 'CANCELADA' && <span className={`st ${PAGOS[c.pago.estado][1]}`}>{c.pago.metodo !== 'SEDE' ? `${METODOS[c.pago.metodo]?.corto} · ` : ''}{PAGOS[c.pago.estado][0]}</span>}</td>
                 <td className="num" onClick={(e) => e.stopPropagation()}><Accion c={c} compacto onCambio={cargar} /></td></tr>))}
           </tbody></table></div></div>
       {ficha && <FichaCita id={ficha} onClose={() => setFicha(null)} onCambio={cargar} />}

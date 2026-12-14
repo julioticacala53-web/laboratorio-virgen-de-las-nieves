@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../api.js'
 import { Icon, Marca } from './Icon.jsx'
 
-const INICIO = { de: 'bot', texto: '¡Hola! Soy el asistente del laboratorio. Te ayudo con horarios, precios, preparación, pagos y trámites.', sugerencias: ['¿Cuál es el horario?', '¿Cuánto cuesta el hemograma?', '¿Necesito ayuno para la glucosa?', '¿Cómo pago con Yape?'] }
+const INICIO = { de: 'bot', texto: '¡Hola! Soy el asistente del laboratorio. Te ayudo con horarios, precios, preparación, pagos y trámites.', sugerencias: ['¿Cuál es el horario?', '¿Cuánto cuesta el hemograma?', '¿Necesito ayuno para la glucosa?', '¿Cómo puedo pagar?'] }
 
 /** RF-08 · Chat de consulta rápida (orientación administrativa, sin diagnósticos). */
 export default function Chat() {

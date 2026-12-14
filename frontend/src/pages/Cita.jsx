@@ -5,7 +5,8 @@ import { Icon } from '../components/Icon.jsx'
 import { useToast } from '../components/Toast.jsx'
 import { useAnalisis, useInfo } from '../useAnalisis.js'
 import { api, diaCorto, fechaLarga, isoLocal, soles } from '../api.js'
-import PagoYape from '../components/PagoYape.jsx'
+import PagoEnLinea from '../components/PagoEnLinea.jsx'
+import { METODOS, Marca, disponible } from '../components/MetodoPago.jsx'
 
 const SLOTS = ['7:00', '7:30', '8:00', '8:30', '9:00', '9:30', '10:00', '10:30', '11:00']
 const RECARGO = 15
@@ -56,7 +57,7 @@ export default function Cita() {
   const [pagar, setPagar] = useState(false)
   const [ocupados, setOcupados] = useState(null)
 
-  useEffect(() => { if (info && !info.yapeNumero) setMetodo('SEDE') }, [info])
+  useEffect(() => { if (info && !disponible(info, metodo)) setMetodo(['YAPE', 'PLIN', 'TRANSFERENCIA'].find((m) => disponible(info, m)) || 'SEDE') }, [info, metodo])
   useEffect(() => {
     let vivo = true
     setOcupados(null)
@@ -97,10 +98,10 @@ export default function Cita() {
         <p className="muted" style={{ marginTop: 8, textTransform: 'capitalize' }}>{fechaLarga(hecha.fechaHora)}, {slot} a. m. · {modo === 'DOMICILIO' ? 'A domicilio' : 'Sede principal'}</p>
         <div className="code">{hecha.codigo}</div>
         <p className="muted sm">Presenta este código y tu DNI. {ayuno ? `Ven con ${ayuno} horas de ayuno.` : 'No requiere ayuno.'}</p>
-        {hecha.pago.metodo === 'YAPE' && hecha.pago.estado !== 'POR_CONFIRMAR' && <div className="yape-cta"><div><b>Paga ahora con Yape</b><small>{soles(hecha.total)} · así ahorras tiempo en la sede</small></div><button className="btn b-red" onClick={() => setPagar(true)}><Icon n="wallet" />Pagar con Yape</button></div>}
+        {hecha.pago.metodo !== 'SEDE' && hecha.pago.estado !== 'POR_CONFIRMAR' && <div className="yape-cta"><div><b>Paga ahora con {METODOS[hecha.pago.metodo].nombre.toLowerCase().startsWith('transf') ? 'transferencia' : METODOS[hecha.pago.metodo].nombre}</b><small>{soles(hecha.total)} · así ahorras tiempo en la sede</small></div><button className="btn b-red" onClick={() => setPagar(true)}><Icon n="wallet" />Pagar ahora</button></div>}
         {hecha.pago.estado === 'POR_CONFIRMAR' && <div className="ok-msg" style={{ marginTop: 16 }}>Registramos tu pago. El personal lo confirmará y te avisaremos por correo.</div>}
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 22, flexWrap: 'wrap' }}><Link className="btn b-blue" to="/paciente">Ver mis citas</Link><button className="btn b-line" onClick={() => nav(0)}>Reservar otra</button></div>
-        {pagar && <PagoYape cita={hecha} onClose={() => setPagar(false)} onPagado={(c) => { setHecha(c); setPagar(false); toast('Pago registrado. Te avisaremos al confirmarlo.') }} />}
+        {pagar && <PagoEnLinea cita={hecha} onClose={() => setPagar(false)} onPagado={(c) => { setHecha(c); setPagar(false); toast('Pago registrado. Te avisaremos al confirmarlo.') }} />}
       </div>
     )
   }
@@ -138,15 +139,18 @@ export default function Cita() {
             {lleno && <p className="warn-msg" style={{ marginTop: 12 }}>No quedan horas este día. Elige otra fecha.</p>}
           </div>
           <div className="card blk"><h3><i>4</i>¿Cómo vas a pagar?</h3><div className="mode">
-            <label className={`opt ${info && !info.yapeNumero ? 'dis' : ''}`}><input type="radio" name="pay" checked={metodo === 'YAPE'} disabled={info && !info.yapeNumero} onChange={() => setMetodo('YAPE')} /><span><b><span className="yape-mini">yape</span> Yape</b><small>{info && !info.yapeNumero ? 'No disponible por ahora' : 'Pagas desde tu celular y registras la operación'}</small></span></label>
-            <label className="opt"><input type="radio" name="pay" checked={metodo === 'SEDE'} onChange={() => setMetodo('SEDE')} /><span><b>En la sede</b><small>Efectivo antes de la toma de muestra</small></span></label>
-          </div></div>
+            {Object.keys(METODOS).map((m) => { const off = info && !disponible(info, m); return (
+              <label key={m} className={`opt opt-pay ${off ? 'dis' : ''}`}><input type="radio" name="pay" checked={metodo === m} disabled={off} onChange={() => setMetodo(m)} />
+                <Marca m={m} /><span><b>{METODOS[m].nombre}</b><small>{off ? 'No disponible por ahora' : METODOS[m].detalle}</small></span></label>) })}
+          </div>
+            {metodo !== 'SEDE' && <p className="muted sm" style={{ marginTop: 12 }}>Al confirmar verás los datos para pagar. Después registras el número de operación y el personal lo confirma.</p>}
+          </div>
         </div>
         <aside className="card sum"><h3>Resumen</h3>
           <ul>{elegidos.map((a) => <li key={a.id}><span>{a.nombre}</span><b>{soles(a.precio)}</b></li>)}{modo === 'DOMICILIO' && <li><span>Toma a domicilio</span><b>S/ {RECARGO}</b></li>}
             {!elegidos.length && <li className="muted"><span>Sin análisis</span></li>}</ul>
           <div className="muted sm"><Icon n="cal" style={{ width: 16, height: 16, verticalAlign: -3 }} /> {dc.dia} {dc.num} de {dc.mes} · {slot ? `${slot} a. m.` : 'elige una hora'}</div>
-          <div className="muted sm" style={{ marginTop: 4 }}><Icon n="wallet" style={{ width: 16, height: 16, verticalAlign: -3 }} /> {metodo === 'YAPE' ? 'Pago con Yape' : 'Pago en la sede'}</div>
+          <div className="muted sm" style={{ marginTop: 4 }}><Icon n="wallet" style={{ width: 16, height: 16, verticalAlign: -3 }} /> {metodo === 'SEDE' ? 'Pago en la sede' : `Pago con ${METODOS[metodo].nombre.toLowerCase().startsWith('transf') ? 'transferencia' : METODOS[metodo].nombre}`}</div>
           <div className="tot"><span className="muted">Total</span><span className="price"><small>S/</small>{total}</span></div>
           {error && <div className="err" style={{ display: 'block', marginBottom: 12 }} role="alert">{error}</div>}
           <button className="btn b-red" style={{ width: '100%' }} disabled={!pick.length || !slot || enviando} onClick={confirmar}>{enviando ? 'Reservando…' : 'Confirmar reserva'}</button>

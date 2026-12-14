@@ -16,7 +16,10 @@ import java.time.LocalDateTime;
 @Table(name = "pago", indexes = @Index(name = "idx_pago_estado", columnList = "estado"))
 @Getter @Setter @NoArgsConstructor
 public class Pago {
-    public enum Metodo { YAPE, SEDE }
+    public enum Metodo { YAPE, PLIN, TRANSFERENCIA, SEDE }
+
+    /** Métodos que el paciente paga por su cuenta y luego reporta con el número de operación. */
+    public static final java.util.Set<Metodo> EN_LINEA = java.util.EnumSet.of(Metodo.YAPE, Metodo.PLIN, Metodo.TRANSFERENCIA);
     public enum Estado { PENDIENTE, POR_CONFIRMAR, CONFIRMADO, RECHAZADO }
 
     @Id
@@ -27,7 +30,7 @@ public class Pago {
     private Long citaId;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 10)
+    @Column(nullable = false, length = 15)
     private Metodo metodo;
 
     @Column(nullable = false, precision = 10, scale = 2)
@@ -42,6 +45,10 @@ public class Pago {
 
     @Column(name = "celular_pagador", length = 9)
     private String celularPagador;
+
+    /** Banco desde el que se hizo la transferencia (solo TRANSFERENCIA). */
+    @Column(name = "banco_origen", length = 40)
+    private String bancoOrigen;
 
     @Column(name = "comprobante_tipo", length = 20)
     private String comprobanteTipo;
