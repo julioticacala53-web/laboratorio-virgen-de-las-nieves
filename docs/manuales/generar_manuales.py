@@ -35,8 +35,8 @@ DATOS = {
     "facultad": "FACULTAD DE CIENCIAS DE LA INGENIERÍA",
     "escuela": "ESCUELA PROFESIONAL DE SOFTWARE Y SISTEMAS",
     "titulo_trabajo": "LabVirgen: aplicativo web y móvil con arquitectura de microservicios para el Laboratorio Clínico Virgen de las Nieves",
-    "curso": "[Nombre de la asignatura]",
-    "docente": "[Nombre del docente]",
+    "curso": "Gestión de Tecnologías de Información",
+    "docente": "Roel Dante Gomez Apaza",
     # Nombres y apellidos, ordenados alfabéticamente por apellido paterno
     "integrantes": [n for _, n in sorted([
         ("Chipana Masco", "Jhon Alex Chipana Masco"),
