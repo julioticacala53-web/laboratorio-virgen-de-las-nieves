@@ -222,18 +222,19 @@ class Bpmn:
         self.ax.add_patch(Rectangle((x - w / 2, y - h / 2), w, h, fc=fc, ec="black", lw=0.8, zorder=4))
         self.ax.plot([x - w / 2, x, x + w / 2], [y + h / 2, y, y + h / 2], color=lc, lw=0.8, zorder=5)
 
-    def evento(self, x, y, tipo="inicio", mensaje=False, texto="", envio=False, temporizador=False):
+    def evento(self, x, y, tipo="inicio", mensaje=False, texto="", envio=False, temporizador=False, discontinuo=False):
         r = 0.38
         lw = {"inicio": 1.3, "fin": 3.6, "intermedio": 1.2}[tipo]
-        self.ax.add_patch(Circle((x, y), r, fc="white", ec="black", lw=lw, zorder=2))
+        ls = (0, (3, 2)) if discontinuo else "-"
+        self.ax.add_patch(Circle((x, y), r, fc="white", ec="black", lw=lw, ls=ls, zorder=4))
         if tipo == "intermedio":
-            self.ax.add_patch(Circle((x, y), r - 0.07, fc="none", ec="black", lw=1.0, zorder=2))
+            self.ax.add_patch(Circle((x, y), r - 0.07, fc="none", ec="black", lw=1.0, ls=ls, zorder=4))
         if mensaje:
             self._sobre(x, y, 0.34, 0.22, relleno=envio or tipo == "fin")
         if temporizador:
-            self.ax.add_patch(Circle((x, y), 0.2, fc="white", ec="black", lw=0.9, zorder=3))
-            self.ax.plot([x, x], [y, y + 0.15], color="black", lw=0.9, zorder=4)
-            self.ax.plot([x, x + 0.1], [y, y], color="black", lw=0.9, zorder=4)
+            self.ax.add_patch(Circle((x, y), 0.2, fc="white", ec="black", lw=0.9, zorder=5))
+            self.ax.plot([x, x], [y, y + 0.15], color="black", lw=0.9, zorder=6)
+            self.ax.plot([x, x + 0.1], [y, y], color="black", lw=0.9, zorder=6)
         if texto:
             self.ax.text(x, y - r - 0.12, "\n".join(textwrap.wrap(texto, 18)), ha="center", va="top", fontsize=7.3, zorder=3)
         return (x, y)
@@ -390,6 +391,53 @@ def figura_bpmn_asis():
     guardar(b.fig, "bpmn_asis")
 
 
+def figura_bpmn_caso6():
+    """Caso práctico 6 de la Guía BPMN: evaluación de hipotecas (Mortgage Co.)."""
+    W, H = 28.6, 15.3
+    b = Bpmn(W, H, escala=0.6)
+    b.pool(12.8, 15.0, W - 0.2, "Cliente", caja_negra=True)
+    b.pool(0.0, 11.0, W - 0.2, "Mortgage Co.", carriles=[(4.8, 11.0, "Atención al cliente"), (0.0, 4.8, "Evaluación de riesgos")])
+    yA, yR, yE = 8.8, 6.6, 2.4
+    w2, h2 = b.w / 2, b.h / 2
+    gap = 11.9
+    b.evento(3.0, yA, "inicio", mensaje=True, texto="Pedido recibido")
+    b.tarea(6.2, yA, "Enviar formulario", "envio")
+    b.secuencia([(3.38, yA), (6.2 - w2, yA)])
+    b.tarea(10.0, yA, "Esperar formulario", "recepcion")
+    b.secuencia([(6.2 + w2, yA), (10.0 - w2, yA)])
+    # temporizador adjunto NO interrumpible (borde discontinuo) en el borde inferior de la tarea
+    b.evento(10.0, yA - h2, "intermedio", temporizador=True, discontinuo=True)
+    b.ax.text(10.5, yA - h2 - 0.35, "7 días", fontsize=7.6, fontweight="bold", va="top")
+    b.tarea(10.0, yR - 0.4, "Enviar recordatorio", "envio")
+    b.secuencia([(10.0, yA - h2 - 0.38), (10.0, yR - 0.4 + h2)])
+    b.evento(13.2, yR - 0.4, "fin", mensaje=True, texto="Recordatorio enviado")
+    b.secuencia([(10.0 + w2, yR - 0.4), (12.82, yR - 0.4)])
+    # evaluación
+    b.tarea(15.4, yE, "Realizar evaluación de riesgo", "usuario")
+    b.secuencia([(10.0 + w2, yA), (15.4, yA), (15.4, yE + h2)])
+    b.compuerta(18.8, yE, "¿Hipoteca aprobada?")
+    b.secuencia([(15.4 + w2, yE), (18.3, yE)])
+    b.tarea(21.0, yA, "Ofrecer hipoteca", "envio")
+    b.secuencia([(18.8, yE + 0.5), (18.8, yA), (21.0 - w2, yA)], "Sí", pos=1)
+    b.tarea(24.6, yE, "Enviar rechazo", "envio")
+    b.secuencia([(19.3, yE), (24.6 - w2, yE)], "No", pos=0)
+    b.ax.plot([19.55, 19.75], [yE - 0.14, yE + 0.14], color="black", lw=1.3, zorder=3)   # marca de flujo predeterminado
+    b.evento(23.4, yA, "fin", texto="Hipoteca aprobada")
+    b.secuencia([(21.0 + w2, yA), (23.02, yA)])
+    b.evento(27.4, yE, "fin", texto="Solicitud rechazada")
+    b.secuencia([(24.6 + w2, yE), (27.02, yE)])
+    # mensajes con el cliente
+    b.mensaje([(3.0, 12.8), (3.0, yA + 0.38)], "Solicitud de información", etq=(3.0, gap))
+    b.mensaje([(6.2, yA + h2), (6.2, 12.8)], "Formularios oficiales", etq=(6.2, gap))
+    b.mensaje([(10.0, 12.8), (10.0, yA + h2)], "Formulario diligenciado", etq=(10.0, gap))
+    b.mensaje([(13.2, yR - 0.4 + 0.38), (13.2, 12.8)], "Recordatorio por correo", etq=(13.2, gap))
+    b.mensaje([(21.0, yA + h2), (21.0, 12.8)], "Oferta de hipoteca", etq=(21.0, gap))
+    b.mensaje([(24.6, yE + h2), (24.6, 12.8)], "Carta de rechazo", etq=(24.6, gap))
+    b.anotacion(4.6, yR - 0.4, "Temporizador NO interrumpible: recuerda sin cancelar la espera", desde=(9.62, yA - h2))
+    b.anotacion(15.9, yE - 1.6, "«No» es el flujo predeterminado", desde=(19.65, yE - 0.1))
+    guardar(b.fig, "bpmn_caso6")
+
+
 if __name__ == "__main__":
     figura_edt()
     figura_poder_interes()
@@ -397,3 +445,4 @@ if __name__ == "__main__":
     figura_curva_s()
     figura_bpmn_asis()
     figura_bpmn_tobe()
+    figura_bpmn_caso6()

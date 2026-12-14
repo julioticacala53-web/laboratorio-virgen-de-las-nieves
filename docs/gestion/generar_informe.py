@@ -252,7 +252,7 @@ ESTADO = {  # estado real al 14/12/2026
     "A01": ("Completado", "Acta del 28/09/2026."), "A02": ("Completado", "RF-01 a RF-08 y RNF-01 a RNF-08 en el Acta."),
     "A03": ("Completado", "Este informe."), "A04": ("Completado", "Capítulo 7."),
     "A05": ("Completado", "Prototipo web y móvil (carpeta prototipo/ del repositorio)."), "A06": ("Completado", "Arquitectura de 6 microservicios."),
-    "A07": ("Por confirmar", "Falta el acta de aprobación de la maqueta por el laboratorio."),
+    "A07": ("Completado", "Maqueta aprobada por el Director del laboratorio (acta del 19/11/2026)."),
     "A08": ("Completado", "Config, Eureka, Gateway y 6 bases de datos."), "A09": ("Completado", "Adelantado."), "A10": ("Completado", "Adelantado."),
     "A11": ("Completado", "Adelantado."), "A12": ("Completado", "Adelantado."), "A13": ("Completado", "Adelantado."),
     "A14": ("Completado", "Adelantado."), "A15": ("Completado", "Adelantado."), "A16": ("Completado", "Adelantado."),
@@ -644,6 +644,21 @@ def construir(m):
                "El ciclo de corrección (No: devolver para corrección) vuelve a una tarea anterior del mismo pool.",
                "Los nombres de las tareas usan verbo en infinitivo más objeto (por ejemplo, «Verificar el pago»)."])
 
+    m.h2("Caso práctico 6 de la Guía BPMN: evaluación de hipotecas (Mortgage Co.)")
+    m.p("Como práctica de la notación, se desarrolló el **caso 6** de la Guía BPMN del curso: el proceso de solicitud de crédito "
+        "hipotecario de la entidad financiera Mortgage Co. El diagrama aplica los cinco pasos de la guía: participantes, inicio "
+        "por mensaje, espera con temporizador adjunto no interrumpible, evaluación con compuerta exclusiva, y notificación y cierre.")
+    m.tabla("Requerimientos del caso 6 y cómo se representan", ["N.°", "Requerimiento", "Elemento BPMN usado"], [
+        ("1", "El proceso inicia cuando el cliente envía una solicitud de información.", "Evento de inicio de mensaje «Pedido recibido»"),
+        ("2", "Mortgage Co. envía el paquete de formularios oficiales al cliente.", "Tarea de envío «Enviar formulario» y flujo de mensaje"),
+        ("3", "Si pasan 7 días sin respuesta, se envía un recordatorio por correo sin cancelar la espera.",
+         "Tarea de recepción «Esperar formulario» con temporizador adjunto NO interrumpible (borde discontinuo) y tarea «Enviar recordatorio»"),
+        ("4", "Con el formulario completo, Riesgos evalúa la capacidad crediticia.", "Tarea de usuario «Realizar evaluación de riesgo» en el carril de Evaluación de riesgos"),
+        ("5", "Si se aprueba se envía la oferta; si no, una carta de rechazo; luego termina.",
+         "Compuerta exclusiva «¿Hipoteca aprobada?», «No» como flujo predeterminado y dos eventos de fin"),
+    ], [1, 7.6, 8.4], tam=9)
+    m.fig_horizontal(FIG / "bpmn_caso6.png", "Caso práctico 6: proceso de evaluación de hipotecas de Mortgage Co. (BPMN 2.0)")
+
     # ------------------------------------------------------------ 8 PRODUCTO FINAL
     m.h1("Producto final del proyecto")
     m.p("Este capítulo muestra el resultado de los paquetes de trabajo 1.5 (aplicativo web y móvil) y 1.7.1 (despliegue en la "
@@ -693,7 +708,7 @@ def construir(m):
     ])
     m.h1("Recomendaciones y lecciones aprendidas")
     m.vinetas([
-        "Firmar las actas de aceptación de cada entregable apenas se presenten, para no dejar hitos sin evidencia (A07 está por confirmar).",
+        "Firmar las actas de aceptación de cada entregable apenas se presenten, como se hizo con la maqueta (A07), para no dejar hitos sin evidencia.",
         "Ejecutar las pruebas de usabilidad con adultos mayores antes de la capacitación, porque pueden generar cambios en la interfaz.",
         "Mantener el procedimiento de control de cambios: el cambio CR-01 mostró que una buena evaluación evita retrasar el proyecto.",
         "Actualizar el cronograma cada semana y medir el valor ganado cada mes, porque el desarrollo adelantado debe reflejarse en el SPI.",
@@ -720,7 +735,7 @@ def construir(m):
 
 def main():
     figuras_gestion.figura_edt(); figuras_gestion.figura_poder_interes(); figuras_gestion.figura_gantt()
-    figuras_gestion.figura_curva_s(); figuras_gestion.figura_bpmn_asis(); figuras_gestion.figura_bpmn_tobe()
+    figuras_gestion.figura_curva_s(); figuras_gestion.figura_bpmn_asis(); figuras_gestion.figura_bpmn_tobe(); figuras_gestion.figura_bpmn_caso6()
     inf = Informe("Informe final de gestión del proyecto",
                   "Acta de constitución, gestión de interesados, planes de alcance, cronograma y costos, BPMN y producto final.",
                   "Informe_Final_Gestion_LabVirgen")
