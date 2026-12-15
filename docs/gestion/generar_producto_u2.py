@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Producto de la II unidad: los 4 entregables que pide el docente, en un solo documento (Word y PDF).
+"""Producto de la II unidad: los 4 entregables de la unidad, en un solo documento (Word y PDF).
 
   1. Acta de constitución del proyecto.
   2. Plan de gestión del alcance: EDT y diccionario de la EDT.
@@ -172,8 +172,8 @@ def construir(m):
         "Aplica la **Guía del PMBOK, 6.ª edición** (Project Management Institute [PMI], 2017) al proyecto del equipo: el "
         "**Portal Web del Laboratorio Clínico Virgen de las Nieves (LabVirgen)**, un aplicativo web y móvil con arquitectura de "
         "microservicios publicado en la nube.")
-    m.p("Contiene los cuatro entregables solicitados por el docente, en el mismo orden:")
-    m.tabla("Entregables solicitados y dónde se encuentran", ["N.°", "Entregable solicitado", "Contenido en este documento", "PMBOK 6.ª ed."], [
+    m.p("Contiene los cuatro entregables de la unidad, en este orden:")
+    m.tabla("Entregables de la unidad y dónde se encuentran", ["N.°", "Entregable", "Contenido en este documento", "PMBOK 6.ª ed."], [
         ("1", "Acta de constitución del proyecto", "Capítulo 1: acta completa, versión 2, con control de cambios y firmas", "4.1"),
         ("2", "Plan de gestión del alcance", "Capítulo 2: plan, enunciado del alcance, **EDT** (2.4) y **diccionario de la EDT** (2.5)", "5.1 – 5.4"),
         ("3", "Plan de gestión del tiempo", "Capítulo 3: actividades, secuencia, duraciones, **cronograma**, Gantt, ruta crítica e hitos", "6.1 – 6.5"),
@@ -420,7 +420,7 @@ def construir(m):
     # ============================================================ 4 COSTOS
     m.h1("Plan de gestión de costos")
     m.p("El plan de gestión de costos define cómo se estiman, presupuestan y controlan los costos del proyecto (PMI, 2017, "
-        "cap. 7). Como pide el docente, la estimación se presenta **por recurso**: cuánto cuesta cada persona, cada material y "
+        "cap. 7). La estimación se presenta **por recurso**: cuánto cuesta cada persona, cada material y "
         "cada servicio que el proyecto necesita.")
     m.h2("Reglas del plan")
     m.tabla("Reglas del plan de gestión de costos", ["Aspecto", "Definición"], [

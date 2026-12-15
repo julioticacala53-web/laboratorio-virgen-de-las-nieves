@@ -495,7 +495,7 @@ def manual_instalacion(m):
         "que se ejecuta en contenedores Docker.")
     m.p("Hay tres formas de usarlo o instalarlo. Elige la que necesitas:")
     m.tabla("Formas de instalar o usar el aplicativo", ["Forma", "Para quién", "Qué necesitas", "Capítulo"], [
-        ("A. Usarlo en la web o instalarlo en el celular", "Pacientes, personal, médicos y docente", "Solo un navegador e internet", "3 y 4"),
+        ("A. Usarlo en la web o instalarlo en el celular", "Pacientes, personal, médicos y visitantes", "Solo un navegador e internet", "3 y 4"),
         ("B. Instalarlo en una computadora", "Desarrolladores y evaluación técnica", "Docker y Git (Windows, Linux o macOS)", "5"),
         ("C. Publicarlo en la nube (Microsoft Azure)", "Administrador del sistema", "Cuenta de Azure y la llave SSH", "6"),
     ], [5, 4.3, 4.7, 3])

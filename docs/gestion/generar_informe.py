@@ -296,7 +296,7 @@ def construir(m):
         "Nieves (LabVirgen)** desarrollada durante el semestre en la asignatura de Gestión de Tecnologías de Información. Aplica "
         "los procesos de la **Guía del PMBOK, 6.ª edición** (Project Management Institute [PMI], 2017) al proyecto real del "
         "equipo **tigers teams**, y lo complementa con el modelado de procesos en **BPMN 2.0**.")
-    m.p("Siguiendo la indicación del docente, de las áreas de conocimiento del PMBOK se desarrollan en detalle los **planes de "
+    m.p("De las áreas de conocimiento del PMBOK, este informe desarrolla en detalle los **planes de "
         "gestión del alcance (con la EDT y su diccionario), del cronograma y de los costos**, además del Acta de Constitución "
         "mejorada y la gestión de los interesados.")
     m.tabla("Contenido del informe y su relación con el PMBOK", ["Capítulo", "Contenido", "Referencia PMBOK 6.ª ed."], [
