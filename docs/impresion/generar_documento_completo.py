@@ -10,6 +10,7 @@ Orden:
   Separador 5  Manual de uso
 
 Uso:  python3 docs/impresion/generar_documento_completo.py
+También deja LabVirgen_Imprimir_Gestion_y_Separadores.pdf: todo menos los manuales, con sus separadores sueltos al final.
 Primero regenera los documentos de docs/gestion y docs/manuales, para que el PDF tenga la última versión.
 """
 import subprocess
@@ -31,6 +32,7 @@ import generar_producto_u2 as PU       # noqa: E402
 
 gm = GI.gm
 SALIDA = AQUI / "LabVirgen_Documento_Completo_para_Imprimir.pdf"
+FALTANTE = AQUI / "LabVirgen_Imprimir_Gestion_y_Separadores.pdf"
 
 
 # ====================================================================== informe complementario
@@ -191,6 +193,12 @@ def main():
     for i, (*_, f) in enumerate(docs, 1):
         args += [str(generales), str(n_inicio + i), str(f), "1-z"]
     subprocess.run(args + ["--", str(SALIDA)], check=True)
+    # Lo que falta imprimir cuando los manuales ya están impresos: gestión completa + separadores sueltos de los manuales
+    args = ["qpdf", "--empty", "--pages", str(generales), f"1-{n_inicio}"]
+    for i, (*_, f) in enumerate(docs, 1):
+        args += [str(generales), str(n_inicio + i)] + ([str(f), "1-z"] if i <= 2 else [])
+    subprocess.run(args + ["--", str(FALTANTE)], check=True)
+    print(f"{FALTANTE.name}: {paginas(FALTANTE)} páginas")
     for x in ("hojas_generales.docx", "hojas_generales.pdf"):
         (AQUI / x).unlink(missing_ok=True)
     print(f"{SALIDA.name}: {paginas(SALIDA)} páginas")
