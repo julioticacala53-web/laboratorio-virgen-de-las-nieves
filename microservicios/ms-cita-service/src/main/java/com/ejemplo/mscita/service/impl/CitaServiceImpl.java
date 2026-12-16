@@ -225,7 +225,7 @@ public class CitaServiceImpl implements CitaService {
         if (a == EstadoCita.RECIBIDA) {
             if (c.getPago() == null) throw error(HttpStatus.SERVICE_UNAVAILABLE, "El servicio de pagos no está disponible en este momento. Inténtalo en unos minutos.");
             if (!c.getPago().confirmado()) {
-                if (!req.cobroEnSede())
+                if (!Boolean.TRUE.equals(req.cobroEnSede()))
                     throw error(HttpStatus.CONFLICT, "El pago no está confirmado. Confirma el pago en línea (en Pagos) o registra el cobro en sede.");
                 // Feign → ms-pago-service: registra el cobro (y su auditoría)
                 c.setPago(pagoFeign.cobrarEnSede(c.getId(), new CobroSede(quien.id(), quien.email(), quien.nombre(), c.getCodigo())));

@@ -16,7 +16,7 @@ export function Accion({ c, onCambio, compacto }) {
   const [enviando, setEnviando] = useState(false)
   const cambiar = async (estado, extra = {}) => {
     setEnviando(true)
-    try { const r = await api(`/personal/citas/${c.id}/estado`, { method: 'PATCH', body: { estado, ...extra } }); toast(`${ESTADOS[estado][0]}${r.codigoMuestra && estado === 'RECIBIDA' ? ` · ${r.codigoMuestra}` : ''}`); setModal(null); setNota(''); onCambio?.(r) }
+    try { const r = await api(`/personal/citas/${c.id}/estado`, { method: 'PATCH', body: { estado, cobroEnSede: false, ...extra } }); toast(`${ESTADOS[estado][0]}${r.codigoMuestra && estado === 'RECIBIDA' ? ` · ${r.codigoMuestra}` : ''}`); setModal(null); setNota(''); onCambio?.(r) }
     catch (e) { toast(e.message) } finally { setEnviando(false) }
   }
   const cls = `btn ${compacto ? 'sm-btn' : ''}`

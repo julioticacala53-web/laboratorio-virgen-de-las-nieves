@@ -23,7 +23,7 @@ public final class CitaDtos {
             boolean tieneOrden,
             @NotNull(message = "Elige cómo vas a pagar") @Pattern(regexp = "^(YAPE|PLIN|TRANSFERENCIA|SEDE)$", message = "Elige cómo vas a pagar") String metodoPago) {}
 
-    public record CambioEstado(@NotNull EstadoCita estado, @Size(max = 300) String nota, boolean cobroEnSede) {}
+    public record CambioEstado(@NotNull EstadoCita estado, @Size(max = 300) String nota, Boolean cobroEnSede) {}
 
     public record AsignarMedico(Long medicoId) {}
 
