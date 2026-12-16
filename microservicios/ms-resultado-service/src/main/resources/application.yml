@@ -1,4 +1,8 @@
 spring:
+  # Un boolean o número que la web no envía se toma como false/0 (Jackson 3 lo rechazaba por defecto)
+  jackson:
+    deserialization:
+      fail-on-null-for-primitives: false
   application:
     name: ms-resultado-service
   profiles:
