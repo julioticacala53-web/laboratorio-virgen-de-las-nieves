@@ -45,7 +45,6 @@ export default function Cita() {
   const [pick, setPick] = useState(() => (params.get('a') ? [Number(params.get('a'))] : []))
   const [modo, setModo] = useState(params.get('modo') === 'DOMICILIO' ? 'DOMICILIO' : 'SEDE')
   const [direccion, setDireccion] = useState('')
-  const [medico, setMedico] = useState('')
   const [orden, setOrden] = useState(false)
   const [metodo, setMetodo] = useState('YAPE')
   const dias = useMemo(() => [...Array(16)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return d }).filter((d) => d.getDay() !== 0).slice(0, 12), [])
@@ -86,7 +85,7 @@ export default function Cita() {
     setEnviando(true)
     const [h, m] = slot.split(':')
     try {
-      const c = await api('/paciente/citas', { method: 'POST', body: { analisisIds: pick, modalidad: modo, fechaHora: `${isoLocal(d)}T${h.padStart(2, '0')}:${m}:00`, direccion: modo === 'DOMICILIO' ? direccion : null, medicoSolicitante: medico || null, tieneOrden: orden, metodoPago: metodo } })
+      const c = await api('/paciente/citas', { method: 'POST', body: { analisisIds: pick, modalidad: modo, fechaHora: `${isoLocal(d)}T${h.padStart(2, '0')}:${m}:00`, direccion: modo === 'DOMICILIO' ? direccion : null, medicoSolicitante: null, tieneOrden: orden, metodoPago: metodo } })
       setHecha(c); window.scrollTo(0, 0); toast('Cita reservada. Te enviamos un correo.')
     } catch (e) { setError(e.message) } finally { setEnviando(false) }
   }
@@ -122,8 +121,6 @@ export default function Cita() {
               <small>{elegidos.map((a) => `${a.nombre}: ${a.preparacion.toLowerCase()}`).join(' · ')}</small></div></div>}
             {conOrden.length > 0 && <label className="check warn" style={{ marginTop: 12 }}><input type="checkbox" checked={orden} onChange={(e) => setOrden(e.target.checked)} />
               <span><b>Requiere orden médica:</b> {conOrden.map((a) => a.nombre).join(', ')}. Confirmo que tengo la orden y la llevaré el día de la cita.</span></label>}
-            <label className="lbl" htmlFor="cMed" style={{ marginTop: 14 }}>Médico que te indicó los análisis <span className="muted">(opcional)</span></label>
-            <input className="in" id="cMed" value={medico} onChange={(e) => setMedico(e.target.value)} maxLength={120} placeholder="Ej. Dr. Luis Condori" />
           </div>
           <div className="card blk"><h3><i>2</i>¿Dónde tomamos la muestra?</h3><div className="mode">
             <label className="opt"><input type="radio" name="mode" checked={modo === 'SEDE'} onChange={() => setModo('SEDE')} /><span><b>En la sede</b><small>Av. Circunvalación 245 · sin costo adicional</small></span></label>
