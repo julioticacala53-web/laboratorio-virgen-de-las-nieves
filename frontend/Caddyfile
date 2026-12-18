@@ -2,6 +2,13 @@
 {$SITE_ADDRESS::80} {
 	encode zstd gzip
 
+	# Registro de cada petición (IP de origen, método, ruta, estado, duración).
+	# Se ve con: sudo docker logs -f web. Caddy oculta por defecto las cookies y el Authorization.
+	log {
+		output stdout
+		format console
+	}
+
 	# Límite del tamaño de las peticiones (capturas de Yape de hasta 2 MB)
 	request_body {
 		max_size 5MB

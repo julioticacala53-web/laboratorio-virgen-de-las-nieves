@@ -15,3 +15,6 @@ respaldos-servidor/
 .~lock.*#
 ~$*
 __pycache__/
+
+# Cuentas de demostración locales (contraseñas): no se suben
+cuentas-demo/
